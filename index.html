@@ -1,720 +1,2223 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Slasher Control Panel | Ultimate Master Dashboard</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LuminaFit Studio Pro — AI Editor & Bulk Image Resizer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Dancing+Script:wght@700&family=Inter:wght@300;400;500;600;700&family=Lobster&family=Oswald:wght@500;700&family=Outfit:wght@400;600;700&family=Pacifico&family=Permanent+Marker&family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- PDF.js for PDF Page Rendering -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+    </script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#020617',
+                        slateDark: '#0f172a',
+                        neonPurple: '#a855f7',
+                        neonIndigo: '#6366f1',
+                        emeraldAccent: '#10b981',
+                        goldAccent: '#fbbf24',
+                    }
+                }
+            }
+        }
+    </script>
+
     <style>
-        :root {
-            --bg-main: #0b0f19;
-            --bg-card: #111827;
-            --bg-input: #090d16;
-            --bg-inner: #1f2937;
-            --text-main: #f3f4f6;
-            --accent-yellow: #fbbf24;
-            --accent-purple: #bc13fe;
-            --accent-blue: #3b82f6;
-            --accent-green: #10b981;
-            --accent-red: #ef4444;
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
-
-        body { 
-            background: var(--bg-main); 
-            color: var(--text-main); 
-            font-family: sans-serif; 
-            margin: 0; 
-            padding: 0;
-            display: flex;
+        body {
+            background-color: #020617;
+            color: #f8fafc;
+            overflow: hidden;
+            user-select: none;
+            touch-action: manipulation;
         }
-
-        /* Sidebar Menu Layout */
-        .sidebar {
-            width: 260px;
-            background: var(--bg-card);
-            height: 100vh;
+        .glass {
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.58);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.18s ease;
+        }
+        .glass-card:hover {
+            border-color: rgba(168, 85, 247, 0.55);
+            background: rgba(30, 41, 59, 0.85);
+        }
+        .checkerboard {
+            background-color: #1e293b;
+            background-image:
+                linear-gradient(45deg, #0f172a 25%, transparent 25%),
+                linear-gradient(-45deg, #0f172a 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #0f172a 75%),
+                linear-gradient(-45deg, transparent 75%, #0f172a 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.12);
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #a855f7, #6366f1);
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.6);
+        }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: rgba(2, 6, 23, 0.5); }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(168, 85, 247, 0.6); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        #brushCursor {
+            pointer-events: none;
             position: fixed;
-            top: 0;
-            left: 0;
-            border-right: 1px solid rgba(255,255,255,0.08);
-            display: flex;
-            flex-direction: column;
-            box-shadow: 5px 0 15px rgba(0,0,0,0.3);
-            z-index: 100;
+            border: 2px solid #a855f7;
+            box-shadow: 0 0 8px rgba(168, 85, 247, 0.8), inset 0 0 4px rgba(255,255,255,0.4);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            display: none;
         }
-
-        .sidebar-brand {
-            padding: 25px 20px;
-            font-size: 18px;
-            font-weight: bold;
-            color: var(--accent-yellow);
-            text-align: center;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
+        .preset-chip {
+            flex-shrink: 0;
+            position: relative;
+        }
+        .preset-del-btn {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            background: #ef4444;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
-        }
-
-        .sidebar-menu {
-            list-style: none;
-            padding: 20px 0;
-            margin: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .menu-item {
-            padding: 14px 20px;
-            color: #9ca3af;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-weight: bold;
-            font-size: 14px;
-            transition: all 0.3s ease;
-            border-left: 4px solid transparent;
-        }
-
-        .menu-item:hover, .menu-item.active {
-            color: #fff;
-            background: rgba(255, 255, 255, 0.03);
-        }
-
-        .menu-item.active {
-            border-left-color: var(--accent-yellow);
-            background: rgba(251, 191, 36, 0.05);
-            color: var(--accent-yellow);
-        }
-
-        /* Main Content Container */
-        .main-wrapper {
-            margin-left: 260px;
-            padding: 40px;
-            width: calc(100% - 260px);
-            box-sizing: border-box;
-        }
-
-        .admin-container { max-width: 800px; margin: auto; }
-        .admin-box { background: var(--bg-card); padding: 30px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 15px 30px rgba(0,0,0,0.5); }
-        
-        /* Section View Management */
-        .dashboard-section { display: none; }
-        .dashboard-section.active-section { display: block; animation: fadeIn 0.4s ease; }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        h1 { font-size: 22px; color: var(--accent-yellow); margin-top: 0; margin-bottom: 25px; display: flex; align-items: center; justify-content: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 15px; }
-        h2 { font-size: 16px; color: var(--accent-purple); text-transform: uppercase; margin-top: 25px; margin-bottom: 15px; letter-spacing: 0.5px; border-left: 4px solid var(--accent-purple); padding-left: 10px; }
-        
-        .panel-section { background: var(--bg-inner); padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.05); display: flex; flex-direction: column; gap: 12px; }
-        .panel-header-row { display: flex; justify-content: space-between; align-items: center; }
-        .panel-title { font-size: 14px; color: var(--accent-yellow); font-weight: bold; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
-        .form-group { text-align: left; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-        .controls-row { display: flex; gap: 15px; align-items: center; }
-        label { font-size: 11px; color: #9ca3af; text-transform: uppercase; font-weight: bold; letter-spacing: 0.5px; }
-        input[type="number"], input[type="text"] { width: 100%; padding: 10px; background: var(--bg-input); border: 1px solid #374151; border-radius: 8px; color: #fff; font-size: 15px; box-sizing: border-box; font-weight: bold; }
-        input:focus, textarea:focus { border-color: var(--accent-yellow); outline: none; }
-        
-        /* Toggle Switch Styling */
-        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--accent-red); transition: .3s; border-radius: 34px; }
-        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background-color: white; transition: .3s; border-radius: 50%; }
-        input:checked + .slider { background-color: var(--accent-green); }
-        input:checked + .slider:before { transform: translateX(24px); }
-        .status-badge { font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; }
-        
-        .btn-action { width: 100%; border: none; padding: 14px; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; transition: opacity 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
-        .btn-save { background: linear-gradient(90deg, #fbbf24, #d97706); color: #000; }
-        .btn-generate { background: linear-gradient(90deg, #3b82f6, #1d4ed8); color: #fff; }
-        .btn-upload { background: linear-gradient(90deg, #bc13fe, #8b5cf6); color: #fff; }
-        .btn-copy { background: var(--accent-green); color: #fff; width: auto; padding: 8px 15px; font-size: 12px; border-radius: 6px; }
-        .btn-action:hover { opacity: 0.9; }
-        
-        .alert { padding: 12px; border-radius: 10px; font-size: 14px; margin-top: 15px; display: none; font-weight: bold; text-align: center; }
-        .alert.success { background: rgba(16, 185, 129, 0.15); color: var(--accent-green); border: 1px solid rgba(16, 185, 129, 0.3); }
-        
-        .output-box { display: none; background: var(--bg-inner); padding: 20px; border-radius: 12px; border: 1px solid #374151; margin-top: 15px; }
-        textarea { width: 100%; height: 160px; background: var(--bg-input); color: #34d399; font-family: monospace; font-size: 12px; padding: 12px; border: 1px solid #2d3748; border-radius: 8px; resize: vertical; box-sizing: border-box; margin-top: 8px; margin-bottom: 10px; line-height: 1.5; }
-        .no-data { color: #64748b; font-size: 13px; font-style: italic; text-align: center; padding: 15px; background: rgba(0,0,0,0.2); border-radius: 8px; }
-        
-        .link-display-box { background: var(--bg-input); border: 1px dashed var(--accent-yellow); padding: 12px; border-radius: 8px; word-break: break-all; color: #38bdf8; font-family: monospace; font-size: 12px; margin-top: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-        
-        /* Dynamic History Component Styles */
-        .history-list { display: flex; flex-direction: column; gap: 12px; max-height: 350px; overflow-y: auto; padding-right: 5px; }
-        .history-card { background: var(--bg-inner); border: 1px solid rgba(255,255,255,0.05); padding: 14px; border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
-        .history-row { display: flex; justify-content: space-between; align-items: center; }
-        .history-id { font-weight: bold; font-family: monospace; color: #38bdf8; font-size: 14px; }
-        .history-meta { font-size: 11px; color: #9ca3af; }
-        .history-actions { display: flex; gap: 8px; margin-top: 4px; }
-        .btn-h-copy { background: #374151; color: #fff; padding: 6px 12px; font-size: 11px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; flex: 1; }
-        .btn-h-edit { background: #d97706; color: #fff; padding: 6px 12px; font-size: 11px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; flex: 1; }
-        .btn-h-del { background: var(--accent-red); color: #fff; padding: 6px 12px; font-size: 11px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; flex: 1; }
-        .btn-h-copy:hover, .btn-h-edit:hover, .btn-h-del:hover { opacity: 0.8; }
-        
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #374151; border-radius: 10px; }
-
-        /* Responsive Design */
-        @media (max-width: 768px) {
-            body { flex-direction: column; }
-            .sidebar { width: 100%; height: auto; position: relative; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.08); }
-            .sidebar-menu { flex-direction: row; flex-wrap: wrap; padding: 10px; justify-content: center; gap: 5px; }
-            .menu-item { padding: 8px 12px; font-size: 12px; border-left: none; border-bottom: 2px solid transparent; }
-            .menu-item.active { border-left-color: transparent; border-bottom-color: var(--accent-yellow); }
-            .main-wrapper { margin-left: 0; width: 100%; padding: 20px 10px; }
+            box-shadow: 0 2px 6px rgba(0,0,0,0.5);
         }
     </style>
 </head>
-<body>
+<body class="h-screen w-screen flex flex-col font-sans text-slate-100">
 
-<div class="sidebar">
-    <div class="sidebar-brand">
-        <i class="fas fa-bolt"></i> Slasher Engine
-    </div>
-    <ul class="sidebar-menu">
-        <li class="menu-item active" onclick="switchControlTab('tab-panels')">
-            <i class="fas fa-sliders-h"></i> Multi-Panels
-        </li>
-        <li class="menu-item" onclick="switchControlTab('tab-encryptor')">
-            <i class="fas fa-shield-alt"></i> HTML Encryptor
-        </li>
-        <li class="menu-item" onclick="switchControlTab('tab-generator')">
-            <i class="fas fa-code"></i> Engine Generator
-        </li>
-    </ul>
-</div>
+    <!-- Floating Brush Cursor Indicator -->
+    <div id="brushCursor"></div>
 
-<div class="main-wrapper">
-    <div class="admin-container">
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-[120] flex flex-col gap-2 pointer-events-none"></div>
 
-        <div id="redirect-ui" class="admin-box" style="display: none; text-align: center; padding: 50px 30px;">
-            <div id="redirect-content">
-                <h1 style="color: var(--accent-red); border: none; font-size: 26px;"><i class="fas fa-exclamation-triangle"></i> </h1>
-                <p style="color: #9ca3af; font-size: 14px; margin-top: 10px;"></p>
+    <!-- Hidden File Inputs -->
+    <input type="file" id="imageUploadInput" multiple accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt" class="hidden">
+    <input type="file" id="overlayUploadInput" multiple accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt" class="hidden">
+    <input type="file" id="batchFileInput" multiple accept="image/*" class="hidden">
+
+    <!-- ================= TOP HEADER BAR ================= -->
+    <header class="h-14 glass border-b border-white/10 px-3 md:px-5 flex items-center justify-between z-40 shrink-0 gap-2">
+        <!-- Brand & Project Switcher -->
+        <div class="flex items-center gap-2 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-neonPurple via-neonIndigo to-emeraldAccent flex items-center justify-center shadow-lg shadow-purple-500/20 shrink-0">
+                <i class="fa-solid fa-wand-magic-sparkles text-white text-sm"></i>
+            </div>
+            <div class="hidden sm:block shrink-0">
+                <h1 class="font-display font-bold text-sm tracking-wide bg-gradient-to-r from-white via-purple-200 to-amber-200 bg-clip-text text-transparent">
+                    LUMINAFIT <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/30 ml-1">PRO</span>
+                </h1>
+            </div>
+
+            <!-- Mode Switcher Pills -->
+            <div class="flex items-center bg-slate-950/90 border border-white/10 rounded-xl p-0.5 ml-1">
+                <button id="btnModeStudio" onclick="switchAppMode('studio')" class="px-2.5 sm:px-3 py-1 rounded-lg text-[11px] font-semibold bg-gradient-to-r from-neonPurple to-neonIndigo text-white shadow transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>Studio</span>
+                </button>
+                <button id="btnModeBatch" onclick="switchAppMode('batch')" class="px-2.5 sm:px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-images"></i>
+                    <span>Batch Resize</span>
+                </button>
+            </div>
+
+            <!-- Project Selector (Studio Mode) -->
+            <button id="headerProjectBtn" onclick="openProjectModal()" class="hidden md:flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-white/10 text-xs font-medium transition">
+                <i class="fa-solid fa-folder-open text-amber-400"></i>
+                <span id="currentProjectName" class="max-w-[120px] truncate">Untitled Design</span>
+                <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+            </button>
+        </div>
+
+        <!-- Center Undo / Redo & Zoom Controls (Studio Mode) -->
+        <div id="studioHeaderTools" class="flex items-center gap-1 sm:gap-2">
+            <button id="undoBtn" onclick="undo()" disabled title="Undo (Ctrl+Z)" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-slate-800/70 hover:bg-slate-700 disabled:opacity-35 disabled:pointer-events-none border border-white/5 text-xs flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-rotate-left"></i>
+            </button>
+            <button id="redoBtn" onclick="redo()" disabled title="Redo (Ctrl+Y)" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-slate-800/70 hover:bg-slate-700 disabled:opacity-35 disabled:pointer-events-none border border-white/5 text-xs flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-rotate-right"></i>
+            </button>
+
+            <div class="hidden xl:flex items-center gap-1 bg-slate-900/80 px-2 py-1 rounded-xl border border-white/5 ml-1">
+                <button onclick="adjustZoom(-0.1)" class="w-6 h-6 rounded-lg hover:bg-slate-700 text-xs text-slate-300"><i class="fa-solid fa-minus"></i></button>
+                <span id="zoomLabel" class="text-xs font-mono w-11 text-center text-slate-300">100%</span>
+                <button onclick="adjustZoom(0.1)" class="w-6 h-6 rounded-lg hover:bg-slate-700 text-xs text-slate-300"><i class="fa-solid fa-plus"></i></button>
+                <button onclick="fitCanvasToScreen()" title="Fit to Screen" class="w-6 h-6 rounded-lg hover:bg-slate-700 text-xs text-purple-400"><i class="fa-solid fa-expand"></i></button>
             </div>
         </div>
 
-        <div id="main-admin-ui">
-            
-            <div id="tab-panels" class="dashboard-section active-section admin-box">
-                <h1><i class="fas fa-sliders-h"></i> Synchronized Multi-Panels</h1>
-                <div id="dynamicPanelsContainer">
-                    <div class="no-data">Loading synchronized database configurations...</div>
+        <!-- Right Actions -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button onclick="openPresetModal()" title="Create & Save Custom Size Preset" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-medium text-purple-200 flex items-center gap-1 transition">
+                <i class="fa-solid fa-plus text-purple-400"></i>
+                <span class="hidden lg:inline">New Size</span>
+            </button>
+            <button id="headerUploadBtn" onclick="triggerImageUpload(false)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-medium flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-cloud-arrow-up text-emerald-400"></i>
+                <span class="hidden sm:inline">Upload</span>
+            </button>
+            <button id="headerExportBtn" onclick="handleHeaderExport()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-neonPurple to-neonIndigo hover:opacity-90 text-white text-xs font-semibold shadow-lg shadow-purple-600/30 flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-download"></i>
+                <span id="headerExportLabel">Export</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ================= VIEW 1: STUDIO WORKSPACE (LUMINA PRO) ================= -->
+    <div id="studioWorkspace" class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
+
+        <!-- DESKTOP LEFT TOOL RAIL -->
+        <nav class="hidden md:flex flex-col w-20 glass border-r border-white/10 py-3 items-center gap-1.5 z-30 shrink-0 overflow-y-auto">
+            <button data-tab="tools" onclick="switchToolTab('tools')" class="tool-nav-btn active w-16 py-2.5 rounded-xl flex flex-col items-center gap-1 text-[11px] font-medium transition">
+                <i class="fa-solid fa-arrow-pointer text-base"></i>
+                <span>Select</span>
+            </button>
+            <button data-tab="sizes" onclick="switchToolTab('sizes')" class="tool-nav-btn w-16 py-2.5 rounded-xl flex flex-col items-center gap-1 text-[11px] font-medium transition">
+                <i class="fa-solid fa-ruler-combined text-base text-sky-400"></i>
+                <span>Resize</span>
+            </button>
+            <button data-tab="magic" onclick="switchToolTab('magic')" class="tool-nav-btn w-16 py-2.5 rounded-xl flex flex-col items-center gap-1 text-[11px] font-medium transition">
+                <i class="fa-solid fa-wand-sparkles text-base text-purple-400"></i>
+                <span>Magic AI</span>
+            </button>
+            <button data-tab="draw" onclick="switchToolTab('draw')" class="tool-nav-btn w-16 py-2.5 rounded-xl flex flex-col items-center gap-1 text-[11px] font-medium transition">
+                <i class="fa-solid fa-paintbrush text-base text-emerald-400"></i>
+                <span>Draw/Erase</span>
+            </button>
+            <button data-tab="text" onclick="switchToolTab('text')" class="tool-nav-btn w-16 py-2.5 rounded-xl flex flex-col items-center gap-1 text-[11px] font-medium transition">
+                <i class="fa-solid fa-font text-base text-amber-400"></i>
+                <span>Text</span>
+            </button>
+            <button data-tab="stickers" onclick="switchToolTab('stickers')" class="tool-nav-btn w-16 py-2.5 rounded-xl flex flex-col items-center gap-1 text-[11px] font-medium transition">
+                <i class="fa-regular fa-face-smile text-base text-pink-400"></i>
+                <span>Stickers</span>
+            </button>
+            <button data-tab="adjust" onclick="switchToolTab('adjust')" class="tool-nav-btn w-16 py-2.5 rounded-xl flex flex-col items-center gap-1 text-[11px] font-medium transition">
+                <i class="fa-solid fa-sliders text-base text-cyan-400"></i>
+                <span>Filters</span>
+            </button>
+            <button data-tab="crop" onclick="switchToolTab('crop')" class="tool-nav-btn w-16 py-2.5 rounded-xl flex flex-col items-center gap-1 text-[11px] font-medium transition">
+                <i class="fa-solid fa-crop-simple text-base text-orange-400"></i>
+                <span>Crop</span>
+            </button>
+            <button data-tab="layers" onclick="switchToolTab('layers')" class="tool-nav-btn w-16 py-2.5 rounded-xl flex flex-col items-center gap-1 text-[11px] font-medium transition mt-auto">
+                <i class="fa-solid fa-layer-group text-base text-indigo-400"></i>
+                <span>Layers</span>
+            </button>
+        </nav>
+
+        <!-- TOOL PROPERTIES DRAWER -->
+        <aside id="toolDrawer" class="order-2 md:order-1 w-full md:w-80 h-56 md:h-full glass border-t md:border-t-0 md:border-r border-white/10 flex flex-col z-30 shrink-0">
+            <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between shrink-0">
+                <span id="drawerTitle" class="font-display font-semibold text-xs uppercase tracking-wider text-purple-300">Canvas & Selection</span>
+                <div class="flex items-center gap-2">
+                    <button onclick="openProjectModal()" class="md:hidden text-[11px] text-amber-300 px-2 py-1 rounded bg-slate-800 border border-white/10">
+                        <i class="fa-solid fa-folder-open mr-1"></i>Projects
+                    </button>
+                    <button onclick="toggleMobileDrawerHeight()" class="md:hidden text-xs text-slate-400 hover:text-white px-2 py-1 rounded bg-slate-800">
+                        <i id="drawerExpandIcon" class="fa-solid fa-chevron-up"></i>
+                    </button>
                 </div>
-                <button class="btn-action btn-save" id="saveBtn"><i class="fas fa-save"></i> Save Dashboard Status Changes</button>
-                <div class="alert success" id="successAlert"><i class="fas fa-check-circle"></i> Configurations Synchronized Successfully!</div>
+            </div>
+            <div id="drawerContent" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
+        </aside>
+
+        <!-- CENTER INTERACTIVE CANVAS STAGE -->
+        <main id="canvasViewport" class="order-1 md:order-2 flex-1 relative bg-obsidian overflow-hidden flex items-center justify-center p-4">
+            <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(#6366f1 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+            <!-- Empty State Quick Dropzone -->
+            <div id="emptyCanvasHint" class="absolute inset-0 flex flex-col items-center justify-center z-10 pointer-events-none px-4 text-center">
+                <div class="glass p-6 rounded-2xl max-w-sm pointer-events-auto border border-purple-500/30 shadow-2xl">
+                    <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-gradient-to-tr from-purple-600/30 to-emerald-500/30 border border-purple-400/40 flex items-center justify-center text-2xl text-purple-300">
+                        <i class="fa-solid fa-image"></i>
+                    </div>
+                    <h2 class="font-display font-bold text-lg text-white mb-1">Start Creating Magic</h2>
+                    <p class="text-xs text-slate-400 mb-4">Upload Photos, Videos, Audio, or PDFs — remove backgrounds, erase objects, add text, resize to saved presets, or switch to Batch Resize!</p>
+                    <div class="flex flex-wrap gap-2 justify-center">
+                        <button onclick="triggerImageUpload(false)" class="px-4 py-2 rounded-xl bg-gradient-to-r from-neonPurple to-neonIndigo text-xs font-semibold text-white shadow-lg shadow-purple-500/25 hover:opacity-95 transition">
+                            <i class="fa-solid fa-upload mr-1.5"></i>Upload Media
+                        </button>
+                        <button onclick="switchAppMode('batch')" class="px-3 py-2 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 text-xs font-semibold text-emerald-300 border border-emerald-500/30 transition">
+                            <i class="fa-solid fa-images mr-1"></i>Batch Resize
+                        </button>
+                        <button onclick="dismissEmptyHint()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300 border border-white/10 transition">
+                            Blank Canvas
+                        </button>
+                    </div>
+                </div>
             </div>
 
-            <div id="tab-encryptor" class="dashboard-section admin-box">
-                <h1><i class="fas fa-shield-alt"></i> HTML Code Encryptor & Host Linker</h1>
-                
-                <div class="form-group" style="margin-bottom: 15px;">
-                    <label><i class="fas fa-file-signature"></i> Assign Custom Slug ID Name</label>
-                    <input type="text" id="uploadLinkName" placeholder="e.g., secret_panel, live-promo" value="">
+            <!-- Canvas Wrapper -->
+            <div id="canvasWrapper" class="relative shadow-2xl shadow-black/80 checkerboard rounded-sm transition-transform duration-75" style="transform-origin: center center;">
+                <canvas id="mainCanvas" class="block touch-none"></canvas>
+            </div>
+
+            <!-- Floating Mobile Quick Zoom -->
+            <div class="md:hidden absolute top-3 right-3 flex items-center gap-1.5 glass px-2.5 py-1 rounded-full text-[11px] z-20">
+                <button onclick="adjustZoom(-0.15)" class="px-1.5 text-slate-300"><i class="fa-solid fa-minus"></i></button>
+                <span id="mobileZoomLabel" class="font-mono text-purple-300">100%</span>
+                <button onclick="adjustZoom(0.15)" class="px-1.5 text-slate-300"><i class="fa-solid fa-plus"></i></button>
+            </div>
+
+            <!-- Active Mode Banner -->
+            <div id="modeBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 glass border border-amber-400/50 bg-slate-900/90 px-4 py-2 rounded-full text-xs font-medium text-amber-300 shadow-xl z-20 flex items-center gap-2">
+                <i class="fa-solid fa-crosshairs animate-pulse"></i>
+                <span id="modeBannerText">Click on the image background color to remove it</span>
+                <button onclick="cancelSpecialMode()" class="ml-2 text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </main>
+
+        <!-- DESKTOP RIGHT LAYERS & HISTORY PANEL -->
+        <aside class="hidden lg:flex flex-col w-72 glass border-l border-white/10 z-30 shrink-0">
+            <div class="p-3 border-b border-white/10 flex items-center justify-between">
+                <span class="font-display font-semibold text-xs uppercase tracking-wider text-indigo-300 flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group"></i> Layers (<span id="layerCountBadge">0</span>)
+                </span>
+                <button onclick="triggerImageUpload(true)" title="Add Media Layer" class="px-2 py-1 rounded-lg bg-purple-600/30 hover:bg-purple-600/50 border border-purple-400/30 text-[11px] text-purple-200 transition">
+                    <i class="fa-solid fa-plus mr-1"></i>Media
+                </button>
+            </div>
+            <div id="desktopLayersList" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+            <div class="h-44 border-t border-white/10 flex flex-col">
+                <div class="px-3 py-2 border-b border-white/5 flex items-center justify-between">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400"><i class="fa-solid fa-clock-rotate-left mr-1"></i> History</span>
+                    <span id="historyCountLabel" class="text-[10px] text-slate-500">0 states</span>
+                </div>
+                <div id="historyList" class="flex-1 overflow-y-auto p-2 space-y-1 text-xs"></div>
+            </div>
+        </aside>
+
+        <!-- MOBILE BOTTOM NAVIGATION BAR -->
+        <nav class="order-3 md:hidden h-14 glass border-t border-white/10 flex items-center justify-around px-1 z-40 shrink-0 overflow-x-auto no-scrollbar">
+            <button data-tab="tools" onclick="switchToolTab('tools')" class="tool-nav-btn active flex flex-col items-center justify-center px-2 py-1 rounded-lg text-[10px] shrink-0">
+                <i class="fa-solid fa-arrow-pointer text-sm mb-0.5"></i><span>Select</span>
+            </button>
+            <button data-tab="sizes" onclick="switchToolTab('sizes')" class="tool-nav-btn flex flex-col items-center justify-center px-2 py-1 rounded-lg text-[10px] shrink-0">
+                <i class="fa-solid fa-ruler-combined text-sm text-sky-400 mb-0.5"></i><span>Resize</span>
+            </button>
+            <button data-tab="magic" onclick="switchToolTab('magic')" class="tool-nav-btn flex flex-col items-center justify-center px-2 py-1 rounded-lg text-[10px] shrink-0">
+                <i class="fa-solid fa-wand-sparkles text-sm text-purple-400 mb-0.5"></i><span>Magic AI</span>
+            </button>
+            <button data-tab="draw" onclick="switchToolTab('draw')" class="tool-nav-btn flex flex-col items-center justify-center px-2 py-1 rounded-lg text-[10px] shrink-0">
+                <i class="fa-solid fa-paintbrush text-sm text-emerald-400 mb-0.5"></i><span>Erase/Draw</span>
+            </button>
+            <button data-tab="text" onclick="switchToolTab('text')" class="tool-nav-btn flex flex-col items-center justify-center px-2 py-1 rounded-lg text-[10px] shrink-0">
+                <i class="fa-solid fa-font text-sm text-amber-400 mb-0.5"></i><span>Text</span>
+            </button>
+            <button data-tab="stickers" onclick="switchToolTab('stickers')" class="tool-nav-btn flex flex-col items-center justify-center px-2 py-1 rounded-lg text-[10px] shrink-0">
+                <i class="fa-regular fa-face-smile text-sm text-pink-400 mb-0.5"></i><span>Stickers</span>
+            </button>
+            <button data-tab="adjust" onclick="switchToolTab('adjust')" class="tool-nav-btn flex flex-col items-center justify-center px-2 py-1 rounded-lg text-[10px] shrink-0">
+                <i class="fa-solid fa-sliders text-sm text-cyan-400 mb-0.5"></i><span>Filters</span>
+            </button>
+            <button data-tab="crop" onclick="switchToolTab('crop')" class="tool-nav-btn flex flex-col items-center justify-center px-2 py-1 rounded-lg text-[10px] shrink-0">
+                <i class="fa-solid fa-crop-simple text-sm text-orange-400 mb-0.5"></i><span>Crop</span>
+            </button>
+            <button data-tab="layers" onclick="switchToolTab('layers')" class="tool-nav-btn flex flex-col items-center justify-center px-2 py-1 rounded-lg text-[10px] shrink-0">
+                <i class="fa-solid fa-layer-group text-sm text-indigo-400 mb-0.5"></i><span>Layers</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ================= VIEW 2: MULTI-PHOTO BATCH RESIZER (PIXELFIT) ================= -->
+    <div id="batchWorkspace" class="hidden flex-1 overflow-y-auto bg-obsidian">
+        <div class="max-w-5xl mx-auto p-4 sm:p-5 space-y-4">
+            <!-- Toolbar Card -->
+            <div class="glass rounded-2xl p-4 space-y-4 border border-white/10">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-display font-bold text-base text-white flex items-center gap-2">
+                            <i class="fa-solid fa-images text-emerald-400"></i> Multi-Photo Batch Resizer
+                        </h2>
+                        <p class="text-xs text-slate-400">Ek saath kai photos select karke sab par exact size, Stretch to Box ya Blur BG apply karein & Offline ZIP download karein.</p>
+                    </div>
+                    <button onclick="document.getElementById('batchFileInput').click()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-neonPurple to-neonIndigo text-xs font-semibold text-white shadow-lg shadow-purple-500/25 flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> Add Photos
+                    </button>
                 </div>
 
-                <div class="form-group" style="margin-bottom: 15px;">
-                    <label><i class="fas fa-code"></i> Paste Your Raw HTML Code Below</label>
-                    <textarea id="rawHtmlInput" placeholder="<html><body><h1>Dashboard Engine</h1></body></html>..." style="color: #f3f4f6;"></textarea>
+                <!-- Step 1: Saved & Built-in Size Presets -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-purple-300">1. Size Preset Chunein (ya Apna Banayein)</span>
+                        <button onclick="openPresetModal()" class="text-[11px] font-semibold text-amber-300 hover:underline">
+                            <i class="fa-solid fa-plus mr-1"></i>Save Custom Size
+                        </button>
+                    </div>
+                    <div id="batchPresetsList" class="flex gap-2 overflow-x-auto pb-1.5 no-scrollbar"></div>
                 </div>
 
-                <button class="btn-action btn-upload" id="encryptUploadBtn"><i class="fas fa-link"></i> Encrypt & Deploy Secure Cloud Link</button>
-                <button class="btn-action" id="cancelLinkEditBtn" style="background: #4b5563; color: #fff; margin-top: 10px; display: none;">Cancel Link Update</button>
+                <!-- Dimensions, Fit Mode, Format & Quality -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-white/10">
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Width × Height (px)</label>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" id="batchWidthInput" value="1000" min="20" max="8000" class="w-full bg-slate-900 border border-white/10 rounded-xl px-2.5 py-2 text-xs font-mono text-white text-center">
+                            <span class="text-slate-500">×</span>
+                            <input type="number" id="batchHeightInput" value="1000" min="20" max="8000" class="w-full bg-slate-900 border border-white/10 rounded-xl px-2.5 py-2 text-xs font-mono text-white text-center">
+                        </div>
+                    </div>
 
-                <div class="output-box" id="uploadOutputContainer">
-                    <label style="color: var(--accent-yellow);"><i class="fas fa-globe"></i> Active Executable Hash Link (Code Obfuscated):</label>
-                    <div class="link-display-box">
-                        <span id="generatedLinkSpan">Ready...</span>
-                        <button class="btn-action btn-copy" id="copyLinkBtn" style="padding: 5px 10px; font-size: 11px;"><i class="fas fa-copy"></i> Copy</button>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Fit Mode (Sabhi Photos Par)</label>
+                        <div class="grid grid-cols-3 gap-1">
+                            <button data-bfit="stretch" class="batch-fit-btn py-2 rounded-lg text-[10px] font-semibold border border-purple-500 bg-purple-500/20 text-white">Stretch</button>
+                            <button data-bfit="contain-blur" class="batch-fit-btn py-2 rounded-lg text-[10px] font-semibold border border-white/10 bg-slate-800 text-slate-300">Blur BG</button>
+                            <button data-bfit="contain-color" class="batch-fit-btn py-2 rounded-lg text-[10px] font-semibold border border-white/10 bg-slate-800 text-slate-300">Color BG</button>
+                        </div>
+                    </div>
+
+                    <div id="batchBgColorWrap" class="hidden">
+                        <label class="block text-[11px] text-slate-400 mb-1">Background Color</label>
+                        <div class="flex items-center gap-2 bg-slate-900 border border-white/10 rounded-xl px-2.5 py-1.5">
+                            <input type="color" id="batchBgColorPicker" value="#ffffff" class="w-7 h-6 bg-transparent border-0 cursor-pointer">
+                            <span id="batchBgHex" class="text-xs font-mono text-slate-300">#ffffff</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Format & Quality (<span id="batchQualLabel">90%</span>)</label>
+                        <div class="flex items-center gap-2">
+                            <select id="batchFormatSelect" class="bg-slate-900 border border-white/10 rounded-xl px-2 py-2 text-xs text-white">
+                                <option value="image/jpeg">JPG</option>
+                                <option value="image/webp">WEBP</option>
+                                <option value="image/png">PNG</option>
+                            </select>
+                            <input type="range" id="batchQualSlider" min="20" max="100" value="90" class="flex-1">
+                        </div>
                     </div>
                 </div>
 
-                <h2><i class="fas fa-history"></i> Deployed HTML Links History</h2>
-                <div class="history-list" id="htmlLinksHistoryContainer">
-                    <div class="no-data">No custom HTML hosted links logged in database core logs.</div>
+                <!-- Bulk Download Actions -->
+                <div id="batchBulkActions" class="hidden pt-3 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button onclick="downloadBatchAsZip()" class="py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 text-white text-xs font-bold shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-file-zipper"></i>
+                        <span id="btnZipText">Download All (ZIP)</span>
+                    </button>
+                    <button onclick="downloadBatchSequential()" class="py-2.5 rounded-xl bg-gradient-to-r from-neonPurple to-neonIndigo hover:opacity-95 text-white text-xs font-bold flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Download One-by-One</span>
+                    </button>
                 </div>
             </div>
 
-            <div id="tab-generator" class="dashboard-section admin-box">
-                <h1><i class="fas fa-code"></i> Panel Engine Generator</h1>
-                <div class="form-group" style="margin-bottom: 15px;">
-                    <label><i class="fas fa-fingerprint"></i> Unique Panel Key Identifier ID</label>
-                    <input type="text" id="newPanelId" placeholder="e.g., panel_4, bonus_reward" value="">
+            <!-- Batch Empty State -->
+            <div id="batchEmptyState" class="glass rounded-2xl p-10 text-center border-2 border-dashed border-white/15">
+                <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-purple-500/15 border border-purple-400/30 flex items-center justify-center text-2xl text-purple-300">
+                    <i class="fa-solid fa-images"></i>
                 </div>
-                <button class="btn-action btn-generate" id="generateBtn"><i class="fas fa-magic"></i> Compile & Register Panel Engine</button>
-
-                <div class="output-box" id="outputContainer">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <label style="color: var(--accent-yellow);"><i class="fas fa-terminal"></i> Compiled Output Script Code:</label>
-                        <button class="btn-action btn-copy" id="copyBtn"><i class="fas fa-copy"></i> Copy Code</button>
-                    </div>
-                    <textarea id="codeOutput" readonly></textarea>
-                </div>
-
-                <h2><i class="fas fa-folder-open"></i> Generated Panel Engines Logs</h2>
-                <div class="history-list" id="panelsHistoryContainer">
-                    <div class="no-data">No generated dynamic panel configurations registered.</div>
-                </div>
+                <h3 class="font-display font-bold text-base text-white mb-1">Multiple Photos Ek Saath Resize Karein</h3>
+                <p class="text-xs text-slate-400 max-w-md mx-auto mb-5">Gallery se 2, 10 ya 50+ photos select karein. Sabhi photos par exact pixel size automatically apply hoga — aur ek click mein ZIP download karein!</p>
+                <button onclick="document.getElementById('batchFileInput').click()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-neonPurple to-emeraldAccent text-white text-xs font-bold shadow-lg">
+                    <i class="fa-solid fa-plus mr-1.5"></i> Gallery Se Multiple Photos Chunein
+                </button>
             </div>
 
+            <!-- Batch Grid -->
+            <div id="batchGridSection" class="hidden space-y-3 pb-8">
+                <div class="flex items-center justify-between">
+                    <span id="batchCountTitle" class="text-xs font-semibold text-slate-300">0 Photos Selected</span>
+                    <button onclick="clearBatchItems()" class="text-xs font-semibold text-red-400 hover:underline">Clear All</button>
+                </div>
+                <div id="batchGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+            </div>
         </div>
     </div>
-</div>
 
-<script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getDatabase, ref, get, set, remove, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+    <!-- ================= MODAL: CREATE PERSONAL SIZE PRESET ================= -->
+    <div id="presetModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass border border-white/15 rounded-2xl w-full max-w-sm shadow-2xl p-5 space-y-4">
+            <div>
+                <h2 class="font-display font-bold text-base text-white">Personal Size Preset Banayein</h2>
+                <p class="text-xs text-slate-400">Yeh size aapke browser mein hamesha ke liye save ho jayega (Studio & Batch dono mein).</p>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Preset Name (e.g. Passport, Meesho, Banner)</label>
+                    <input type="text" id="newPresetName" placeholder="My Custom Size" maxlength="24" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Width (px)</label>
+                        <input type="number" id="newPresetWidth" value="1080" min="20" max="8000" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs font-mono text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Height (px)</label>
+                        <input type="number" id="newPresetHeight" value="1080" min="20" max="8000" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs font-mono text-white">
+                    </div>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button onclick="closePresetModal()" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">Cancel</button>
+                <button onclick="saveNewCustomPreset()" class="py-2 rounded-xl bg-gradient-to-r from-neonPurple to-neonIndigo text-xs font-semibold text-white">Save Size</button>
+            </div>
+        </div>
+    </div>
 
-    const firebaseConfig = { 
-        apiKey: "AIzaSyDnM9ry5JreqjRXqQVUSiaBzudXuaAF-QI", 
-        databaseURL: "https://send-message-b178e-default-rtdb.asia-southeast1.firebasedatabase.app" 
-    };
+    <!-- ================= MULTI-PROJECT MANAGER MODAL ================= -->
+    <div id="projectModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass border border-white/15 rounded-2xl w-full max-w-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between">
+                <div>
+                    <h2 class="font-display font-bold text-lg text-white flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-amber-400"></i> Multi-Project Studio
+                    </h2>
+                    <p class="text-xs text-slate-400">Create new canvases or switch between your saved designs</p>
+                </div>
+                <button onclick="closeProjectModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-6">
+                <div>
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-purple-300 mb-3">Start a New Project</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <button onclick="createNewProject('Instagram Square', 1080, 1080)" class="glass-card p-3 rounded-xl text-left">
+                            <div class="text-xs font-semibold text-white"><i class="fa-brands fa-instagram text-pink-400 mr-1.5"></i>Instagram Post</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">1080 × 1080 px</div>
+                        </button>
+                        <button onclick="createNewProject('Story / Reel Cover', 1080, 1920)" class="glass-card p-3 rounded-xl text-left">
+                            <div class="text-xs font-semibold text-white"><i class="fa-solid fa-mobile-screen text-purple-400 mr-1.5"></i>Story / Status</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">1080 × 1920 px</div>
+                        </button>
+                        <button onclick="createNewProject('YouTube Thumbnail', 1280, 720)" class="glass-card p-3 rounded-xl text-left">
+                            <div class="text-xs font-semibold text-white"><i class="fa-brands fa-youtube text-red-400 mr-1.5"></i>YT Thumbnail</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">1280 × 720 px</div>
+                        </button>
+                        <button onclick="closeProjectModal(); triggerImageUpload(false);" class="glass-card p-3 rounded-xl text-left border-emerald-500/30">
+                            <div class="text-xs font-semibold text-emerald-300"><i class="fa-solid fa-file-image mr-1.5"></i>From Photo</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Auto-fit image size</div>
+                        </button>
+                    </div>
+                    <div class="mt-3 p-3 rounded-xl bg-slate-900/70 border border-white/5 flex flex-wrap items-center gap-2">
+                        <input type="text" id="customProjName" placeholder="Project Name..." value="My Artwork" class="bg-slate-800 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white flex-1 min-w-[120px]">
+                        <div class="flex items-center gap-1.5 text-xs">
+                            <input type="number" id="customProjW" value="1000" min="100" max="4000" class="w-20 bg-slate-800 border border-white/10 rounded-lg px-2 py-1.5 text-white text-center">
+                            <span class="text-slate-500">×</span>
+                            <input type="number" id="customProjH" value="1000" min="100" max="4000" class="w-20 bg-slate-800 border border-white/10 rounded-lg px-2 py-1.5 text-white text-center">
+                        </div>
+                        <button onclick="createCustomProject()" class="px-3.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-xs font-semibold text-white">Create Blank</button>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-amber-300">Your Saved Projects</h3>
+                        <button onclick="saveCurrentProjectToStorage(true)" class="text-xs text-emerald-400 hover:underline"><i class="fa-solid fa-floppy-disk mr-1"></i>Save Current Now</button>
+                    </div>
+                    <div id="savedProjectsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    
-    const nodesRef = ref(db, 'admin_settings/dynamic_panels');
-    const hostedLinksNodePath = 'admin_settings/hosted_html_links';
+    <!-- ================= EXPORT & DOWNLOAD MODAL ================= -->
+    <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass border border-white/15 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="p-4 border-b border-white/10 flex items-center justify-between">
+                <h2 class="font-display font-bold text-base text-white flex items-center gap-2">
+                    <i class="fa-solid fa-file-export text-emerald-400"></i> Export & Download
+                </h2>
+                <button onclick="closeExportModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1.5">File Name</label>
+                    <input type="text" id="exportFileName" value="luminafit-design" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500">
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="setExportFormat('png')" id="fmt-png" class="export-fmt-btn py-2.5 rounded-xl border border-purple-500 bg-purple-500/20 text-xs font-semibold text-white">
+                        PNG <span class="block text-[10px] text-purple-300 font-normal">Transparent</span>
+                    </button>
+                    <button onclick="setExportFormat('jpeg')" id="fmt-jpeg" class="export-fmt-btn py-2.5 rounded-xl border border-white/10 bg-slate-800/60 text-xs font-semibold text-slate-300">
+                        JPG <span class="block text-[10px] text-slate-400 font-normal">Small KB</span>
+                    </button>
+                    <button onclick="setExportFormat('webp')" id="fmt-webp" class="export-fmt-btn py-2.5 rounded-xl border border-white/10 bg-slate-800/60 text-xs font-semibold text-slate-300">
+                        WEBP <span class="block text-[10px] text-slate-400 font-normal">Modern Web</span>
+                    </button>
+                </div>
+                <div id="exportQualityRow" style="display:none;">
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-slate-400">Quality</span>
+                        <span id="exportQualityVal" class="text-purple-300 font-mono">95%</span>
+                    </div>
+                    <input type="range" id="exportQualitySlider" min="10" max="100" value="95" oninput="updateExportPreviewInfo()" class="w-full">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1.5">Resolution Scale</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="setExportScale(1)" id="scale-1" class="export-scale-btn py-2 rounded-xl border border-purple-500 bg-purple-500/20 text-xs font-semibold text-white">1x (Original)</button>
+                        <button onclick="setExportScale(2)" id="scale-2" class="export-scale-btn py-2 rounded-xl border border-white/10 bg-slate-800/60 text-xs font-semibold text-slate-300">2x (Ultra HD)</button>
+                    </div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-900/90 border border-white/5 flex items-center justify-between text-xs">
+                    <span class="text-slate-400">Output Dimensions:</span>
+                    <span id="exportDimInfo" class="font-mono text-emerald-400 font-semibold">1000 × 1000 px</span>
+                </div>
+                <button onclick="downloadFinalImage()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 text-white font-semibold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-download"></i> Download Image Now
+                </button>
+            </div>
+        </div>
+    </div>
 
-    let globalPanelsObject = {};
-    let activeEditingSlugKey = null;
-    let originalEditingSlugKey = null; // Track original slug for full updates
+    <script>
+        /**
+         * LUMINAFIT STUDIO PRO
+         * Combines Lumina Studio Pro (Multi-Layer AI Photo Editor) + PixelFit Studio (Presets & Offline Bulk Batch Resizer)
+         */
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const canvasWrapper = document.getElementById('canvasWrapper');
+        const canvasViewport = document.getElementById('canvasViewport');
 
-    // ==========================================
-    // SIDEBAR TAB MENU CONTROLLER SYSTEM
-    // ==========================================
-    window.switchControlTab = (targetSectionId) => {
-        document.querySelectorAll('.dashboard-section').forEach(element => {
-            element.classList.remove('active-section');
+        const PRESETS_STORAGE_KEY = 'luminafit_custom_presets_v1';
+        const PROJECTS_STORAGE_KEY = 'lumina_studio_projects';
+
+        const BUILTIN_PRESETS = [
+            { id: 'sq_1080', name: '1:1 Square', w: 1080, h: 1080, custom: false },
+            { id: 'ecom_1000', name: 'Meesho/Amazon', w: 1000, h: 1000, custom: false },
+            { id: 'ig_port', name: '4:5 Portrait', w: 1080, h: 1350, custom: false },
+            { id: 'reels_916', name: '9:16 Reels', w: 1080, h: 1920, custom: false },
+            { id: 'yt_169', name: '16:9 YouTube', w: 1280, h: 720, custom: false },
+            { id: 'pass_india', name: 'Passport 35×45', w: 413, h: 531, custom: false },
+            { id: 'a4_300', name: 'A4 HD', w: 2480, h: 3508, custom: false }
+        ];
+
+        const FONT_LIST = [
+            'Inter', 'Poppins', 'Outfit', 'Oswald', 'Anton',
+            'Playfair Display', 'Lobster', 'Pacifico', 'Permanent Marker', 'Dancing Script'
+        ];
+
+        const STICKER_CATEGORIES = {
+            'Expressions': ['😍', '🔥', '🚀', '✨', '👑', '💯', '😎', '🥳', '🤩', '💖', '⚡', '🌈', '🎯', '🏆', '💎', '🦋'],
+            'Badges & Tags': ['NEW', 'SALE 50%', 'PRO', 'VIP', 'LIVE', 'HOT 🔥', 'TOP #1', 'SUBSCRIBE'],
+            'Neon Shapes': ['star', 'heart', 'bolt', 'crown', 'arrow', 'circle-ring']
+        };
+
+        const FILTER_PRESETS = [
+            { name: 'Original', brightness: 100, contrast: 100, saturate: 100, hue: 0, blur: 0, sepia: 0, vignette: 0 },
+            { name: 'Vivid Pop', brightness: 108, contrast: 122, saturate: 138, hue: 0, blur: 0, sepia: 0, vignette: 15 },
+            { name: 'Cyberpunk', brightness: 105, contrast: 130, saturate: 150, hue: 285, blur: 0, sepia: 0, vignette: 35 },
+            { name: 'Vintage Film', brightness: 104, contrast: 92, saturate: 80, hue: 0, blur: 0, sepia: 38, vignette: 40 },
+            { name: 'B&W Noir', brightness: 105, contrast: 145, saturate: 0, hue: 0, blur: 0, sepia: 0, vignette: 45 },
+            { name: 'Warm Sunset', brightness: 108, contrast: 112, saturate: 125, hue: -12, blur: 0, sepia: 20, vignette: 20 },
+            { name: 'Cool Teal', brightness: 102, contrast: 115, saturate: 115, hue: 15, blur: 0, sepia: 0, vignette: 20 },
+            { name: 'Soft Dream', brightness: 112, contrast: 95, saturate: 110, hue: 0, blur: 0.6, sepia: 10, vignette: 25 }
+        ];
+
+        let customPresets = loadCustomPresets();
+        let appMode = 'studio'; // 'studio' | 'batch'
+
+        const state = {
+            projectId: 'proj_' + Date.now(),
+            projectName: 'Untitled Design',
+            width: 1000,
+            height: 1000,
+            bgColor: 'transparent',
+            zoom: 1,
+            activeTab: 'tools',
+            activePresetId: 'ecom_1000',
+            layers: [],
+            selectedLayerId: null,
+            isDragging: false,
+            dragMode: null,
+            dragStartX: 0,
+            dragStartY: 0,
+            initialLayerState: null,
+            lastPointerX: 0,
+            lastPointerY: 0,
+            specialMode: null,
+            bgTolerance: 38,
+            bgFeather: 10,
+            brushMode: 'draw',
+            brushColor: '#a855f7',
+            brushSize: 28,
+            brushOpacity: 1,
+            brushGlow: false,
+            cropBox: null,
+            history: [],
+            historyIndex: -1,
+            exportFormat: 'png',
+            exportScale: 1
+        };
+
+        const batchState = {
+            items: [],
+            targetW: 1000,
+            targetH: 1000,
+            activePresetId: 'ecom_1000',
+            fitMode: 'stretch',
+            bgColor: '#ffffff',
+            format: 'image/jpeg',
+            quality: 0.90
+        };
+
+        // ================= INITIALIZATION =================
+        window.addEventListener('DOMContentLoaded', () => {
+            initCanvasSize(1000, 1000);
+            setupEvents();
+            setupBatchEvents();
+            renderBatchPresetsList();
+            switchToolTab('tools');
+            saveHistoryState('New Blank Canvas');
+            setInterval(() => { if (state.layers.length > 0) saveCurrentProjectToStorage(false); }, 30000);
         });
-        document.querySelectorAll('.menu-item').forEach(element => {
-            element.classList.remove('active');
-        });
-        
-        document.getElementById(targetSectionId).classList.add('active-section');
-        
-        // Dynamic active state feedback matching element rules
-        const clickEventTarget = event.currentTarget;
-        if(clickEventTarget && clickEventTarget.classList.contains('menu-item')) {
-            clickEventTarget.classList.add('active');
+
+        function switchAppMode(mode) {
+            appMode = mode;
+            const btnS = document.getElementById('btnModeStudio');
+            const btnB = document.getElementById('btnModeBatch');
+            const wsS = document.getElementById('studioWorkspace');
+            const wsB = document.getElementById('batchWorkspace');
+            const hTools = document.getElementById('studioHeaderTools');
+            const hProj = document.getElementById('headerProjectBtn');
+            const hExpLbl = document.getElementById('headerExportLabel');
+
+            if (mode === 'studio') {
+                btnS.className = 'px-2.5 sm:px-3 py-1 rounded-lg text-[11px] font-semibold bg-gradient-to-r from-neonPurple to-neonIndigo text-white shadow transition flex items-center gap-1.5';
+                btnB.className = 'px-2.5 sm:px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition flex items-center gap-1.5';
+                wsS.classList.remove('hidden');
+                wsB.classList.add('hidden');
+                hTools.classList.remove('hidden');
+                hProj.classList.remove('hidden');
+                hProj.classList.add('md:flex');
+                hExpLbl.textContent = 'Export';
+                fitCanvasToScreen();
+            } else {
+                btnB.className = 'px-2.5 sm:px-3 py-1 rounded-lg text-[11px] font-semibold bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow transition flex items-center gap-1.5';
+                btnS.className = 'px-2.5 sm:px-3 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition flex items-center gap-1.5';
+                wsB.classList.remove('hidden');
+                wsS.classList.add('hidden');
+                hTools.classList.add('hidden');
+                hProj.classList.add('hidden');
+                hProj.classList.remove('md:flex');
+                hExpLbl.textContent = 'Save ZIP';
+                renderBatchPresetsList();
+            }
         }
-    };
 
-    // ==========================================
-    // DEPLOYED HASH CHECK & ROUTING INTERCEPTOR
-    // ==========================================
-    const urlPayloadHashToken = window.location.hash.substring(1).trim().toLowerCase();
+        function handleHeaderExport() {
+            if (appMode === 'studio') openExportModal();
+            else downloadBatchAsZip();
+        }
 
-    if (urlPayloadHashToken) {
-        document.getElementById('sidebar')?.remove();
-        document.querySelector('.main-wrapper').style.margin = "0";
-        document.querySelector('.main-wrapper').style.width = "100%";
-        document.getElementById('main-admin-ui').style.display = 'none';
-        document.getElementById('redirect-ui').style.display = 'block';
+        // ================= CUSTOM PRESETS (SHARED STUDIO + BATCH) =================
+        function loadCustomPresets() {
+            try {
+                const raw = localStorage.getItem(PRESETS_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) { return []; }
+        }
 
-        get(ref(db, `${hostedLinksNodePath}/${urlPayloadHashToken}`)).then((snapshot) => {
-            if (snapshot.exists()) {
-                const cloudData = snapshot.val();
-                try {
-                    const evaluationScriptBlock = decodeURIComponent(escape(atob(cloudData.encrypted_data)));
-                    document.open();
-                    document.write(evaluationScriptBlock);
-                    document.write(`
-                        <script>
-                            document.addEventListener('contextmenu', e => e.preventDefault());
-                            document.onkeydown = function(e) {
-                                if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74 || e.keyCode == 67)) || (e.ctrlKey && e.keyCode == 85)) {
-                                    return false;
-                                }
-                            };
-                        <\/script>
-                    `);
-                    document.close();
-                } catch (err) {
-                    showFallbackErrorUI();
+        function saveCustomPresetsToStorage() {
+            try {
+                localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(customPresets));
+            } catch (e) { showToast('Storage full!', 'warning'); }
+        }
+
+        function getAllPresets() {
+            return [...customPresets, ...BUILTIN_PRESETS];
+        }
+
+        function openPresetModal() {
+            document.getElementById('newPresetName').value = '';
+            document.getElementById('newPresetWidth').value = appMode === 'studio' ? state.width : batchState.targetW;
+            document.getElementById('newPresetHeight').value = appMode === 'studio' ? state.height : batchState.targetH;
+            document.getElementById('presetModal').classList.remove('hidden');
+        }
+
+        function closePresetModal() {
+            document.getElementById('presetModal').classList.add('hidden');
+        }
+
+        function saveNewCustomPreset() {
+            const rawName = document.getElementById('newPresetName').value.trim();
+            const w = Math.max(20, Math.min(8000, parseInt(document.getElementById('newPresetWidth').value, 10) || 1000));
+            const h = Math.max(20, Math.min(8000, parseInt(document.getElementById('newPresetHeight').value, 10) || 1000));
+            const name = rawName || `Custom ${w}×${h}`;
+
+            const newPreset = { id: 'custom_' + Date.now(), name, w, h, custom: true };
+            customPresets.unshift(newPreset);
+            saveCustomPresetsToStorage();
+
+            if (appMode === 'studio') {
+                applyPresetToStudio(newPreset);
+            } else {
+                batchState.activePresetId = newPreset.id;
+                batchState.targetW = w;
+                batchState.targetH = h;
+                document.getElementById('batchWidthInput').value = w;
+                document.getElementById('batchHeightInput').value = h;
+                renderBatchPresetsList();
+                refreshBatchPreviews();
+            }
+
+            closePresetModal();
+            showToast(`Saved "${name}" (${w}×${h}px)`, 'success');
+        }
+
+        function deleteCustomPreset(id) {
+            customPresets = customPresets.filter(p => p.id !== id);
+            saveCustomPresetsToStorage();
+            renderBatchPresetsList();
+            if (state.activeTab === 'sizes') renderToolDrawer();
+            showToast('Preset deleted', 'info');
+        }
+
+        function applyPresetToStudio(p) {
+            state.activePresetId = p.id;
+            initCanvasSize(p.w, p.h);
+            saveHistoryState(`Resized to ${p.name}`);
+            if (state.activeTab === 'sizes') renderToolDrawer();
+            showToast(`Canvas resized to ${p.w}×${p.h}px`, 'success');
+        }
+
+        function stretchSelectedLayerToCanvas() {
+            const sel = getSelectedLayer();
+            if (!sel) { showToast('Select an image layer first!', 'warning'); return; }
+            sel.x = state.width / 2;
+            sel.y = state.height / 2;
+            sel.width = state.width;
+            sel.height = state.height;
+            sel.rotation = 0;
+            renderCanvas();
+            saveHistoryState('Stretched Layer to Box');
+            showToast('Image stretched to fill canvas!', 'success');
+        }
+
+        function fitSelectedLayerToCanvas() {
+            const sel = getSelectedLayer();
+            if (!sel) { showToast('Select an image layer first!', 'warning'); return; }
+            const scale = Math.min(state.width / sel.width, state.height / sel.height);
+            sel.x = state.width / 2;
+            sel.y = state.height / 2;
+            sel.width = Math.round(sel.width * scale);
+            sel.height = Math.round(sel.height * scale);
+            renderCanvas();
+            saveHistoryState('Fit Layer to Canvas');
+            showToast('Image fit inside canvas (No Crop)!', 'success');
+        }
+
+        // ================= STUDIO CORE =================
+        function initCanvasSize(w, h) {
+            state.width = w;
+            state.height = h;
+            canvas.width = w;
+            canvas.height = h;
+            fitCanvasToScreen();
+            renderCanvas();
+        }
+
+        function fitCanvasToScreen() {
+            const pad = window.innerWidth < 768 ? 32 : 80;
+            const availW = Math.max(100, canvasViewport.clientWidth - pad);
+            const availH = Math.max(100, canvasViewport.clientHeight - pad);
+            const scale = Math.min(availW / state.width, availH / state.height, 1);
+            state.zoom = Math.max(0.15, Math.round(scale * 100) / 100);
+            applyCanvasZoom();
+        }
+
+        function adjustZoom(delta) {
+            state.zoom = Math.min(3, Math.max(0.1, Math.round((state.zoom + delta) * 100) / 100));
+            applyCanvasZoom();
+        }
+
+        function applyCanvasZoom() {
+            canvasWrapper.style.width = (state.width * state.zoom) + 'px';
+            canvasWrapper.style.height = (state.height * state.zoom) + 'px';
+            canvas.style.width = '100%';
+            canvas.style.height = '100%';
+            const pct = Math.round(state.zoom * 100) + '%';
+            const zl = document.getElementById('zoomLabel');
+            if (zl) zl.textContent = pct;
+            const mzl = document.getElementById('mobileZoomLabel');
+            if (mzl) mzl.textContent = pct;
+        }
+
+        window.addEventListener('resize', () => { if (appMode === 'studio') fitCanvasToScreen(); });
+
+        function dismissEmptyHint() { document.getElementById('emptyCanvasHint').classList.add('hidden'); }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'border-purple-500/50 text-purple-200',
+                success: 'border-emerald-500/50 text-emerald-200',
+                warning: 'border-amber-500/50 text-amber-200'
+            };
+            const icons = {
+                info: 'fa-circle-info text-purple-400',
+                success: 'fa-circle-check text-emerald-400',
+                warning: 'fa-triangle-exclamation text-amber-400'
+            };
+            toast.className = `glass px-4 py-2 rounded-full text-xs font-medium shadow-xl border ${colors[type]} flex items-center gap-2 transition-all duration-300`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 2400);
+        }
+
+        function createLayerId() { return 'layer_' + Math.random().toString(36).substr(2, 9); }
+        function getSelectedLayer() { return state.layers.find(l => l.id === state.selectedLayerId) || null; }
+
+        function selectLayer(id) {
+            state.selectedLayerId = id;
+            updateLayersUI();
+            if (['text', 'adjust', 'tools', 'magic', 'draw', 'sizes'].includes(state.activeTab)) renderToolDrawer();
+            renderCanvas();
+        }
+
+        function createDefaultFilters() {
+            return { brightness: 100, contrast: 100, saturate: 100, hue: 0, blur: 0, sepia: 0, vignette: 0 };
+        }
+
+        function addImageLayer(imgElement, name = 'Image Layer', fitCanvas = false) {
+            dismissEmptyHint();
+            if (fitCanvas && state.layers.length === 0) {
+                let w = imgElement.naturalWidth || imgElement.width;
+                let h = imgElement.naturalHeight || imgElement.height;
+                const maxDim = 1800;
+                if (w > maxDim || h > maxDim) {
+                    const ratio = Math.min(maxDim / w, maxDim / h);
+                    w = Math.round(w * ratio);
+                    h = Math.round(h * ratio);
+                }
+                initCanvasSize(w, h);
+            }
+
+            const offCanvas = document.createElement('canvas');
+            const origW = imgElement.naturalWidth || imgElement.width;
+            const origH = imgElement.naturalHeight || imgElement.height;
+            offCanvas.width = origW;
+            offCanvas.height = origH;
+            offCanvas.getContext('2d', { willReadFrequently: true }).drawImage(imgElement, 0, 0);
+
+            const scale = Math.min((state.width * 0.85) / origW, (state.height * 0.85) / origH, 1);
+            const layer = {
+                id: createLayerId(),
+                type: 'image',
+                name,
+                canvas: offCanvas,
+                maskCanvas: null,
+                x: state.width / 2,
+                y: state.height / 2,
+                width: fitCanvas && state.layers.length === 0 ? state.width : Math.round(origW * scale),
+                height: fitCanvas && state.layers.length === 0 ? state.height : Math.round(origH * scale),
+                rotation: 0, flipX: 1, flipY: 1, opacity: 1,
+                blendMode: 'source-over', visible: true, locked: false,
+                filters: createDefaultFilters()
+            };
+            state.layers.push(layer);
+            selectLayer(layer.id);
+            saveHistoryState(`Added ${name}`);
+            showToast('Image added to canvas', 'success');
+        }
+
+        function addTextLayer(customText = 'DOUBLE CLICK OR EDIT') {
+            dismissEmptyHint();
+            const layer = {
+                id: createLayerId(),
+                type: 'text',
+                name: 'Text: ' + customText.slice(0, 12),
+                text: customText,
+                fontFamily: 'Poppins',
+                fontSize: Math.max(36, Math.round(state.width * 0.065)),
+                fontWeight: 'bold', fontStyle: 'normal', underline: false, align: 'center',
+                colorMode: 'gradient', color1: '#ffffff', color2: '#a855f7',
+                strokeColor: '#020617', strokeWidth: 4,
+                shadowColor: 'rgba(168, 85, 247, 0.75)', shadowBlur: 14,
+                bgPillColor: 'transparent', letterSpacing: 1,
+                x: state.width / 2, y: state.height / 2, width: 400, height: 100,
+                rotation: 0, flipX: 1, flipY: 1, opacity: 1,
+                blendMode: 'source-over', visible: true, locked: false
+            };
+            state.layers.push(layer);
+            selectLayer(layer.id);
+            saveHistoryState('Added Text Layer');
+        }
+
+        function addStickerLayer(content, isShape = false) {
+            dismissEmptyHint();
+            const size = Math.max(110, Math.round(state.width * 0.16));
+            const layer = {
+                id: createLayerId(),
+                type: 'sticker',
+                name: isShape ? `Shape: ${content}` : `Sticker: ${content}`,
+                content, isShape, shapeColor: '#fbbf24',
+                x: state.width / 2, y: state.height / 2, width: size, height: size,
+                rotation: 0, flipX: 1, flipY: 1, opacity: 1,
+                blendMode: 'source-over', visible: true, locked: false
+            };
+            state.layers.push(layer);
+            selectLayer(layer.id);
+            saveHistoryState(`Added ${layer.name}`);
+        }
+
+        function ensureDrawingLayer() {
+            let selected = getSelectedLayer();
+            if (selected && selected.type === 'drawing' && !selected.locked) return selected;
+            for (let i = state.layers.length - 1; i >= 0; i--) {
+                if (state.layers[i].type === 'drawing' && !state.layers[i].locked) {
+                    selectLayer(state.layers[i].id);
+                    return state.layers[i];
+                }
+            }
+            dismissEmptyHint();
+            const drawCanvas = document.createElement('canvas');
+            drawCanvas.width = state.width;
+            drawCanvas.height = state.height;
+            const layer = {
+                id: createLayerId(),
+                type: 'drawing',
+                name: 'Paint / Sketch Layer',
+                canvas: drawCanvas,
+                x: state.width / 2, y: state.height / 2, width: state.width, height: state.height,
+                rotation: 0, flipX: 1, flipY: 1, opacity: 1,
+                blendMode: 'source-over', visible: true, locked: false
+            };
+            state.layers.push(layer);
+            selectLayer(layer.id);
+            return layer;
+        }
+
+        // ================= MULTI-FILE UPLOAD HANDLERS =================
+        function triggerImageUpload(asOverlay = false) {
+            const input = asOverlay ? document.getElementById('overlayUploadInput') : document.getElementById('imageUploadInput');
+            input.value = '';
+            input.click();
+        }
+
+        document.getElementById('imageUploadInput').addEventListener('change', (e) => processUploadedFiles(e.target.files, true));
+        document.getElementById('overlayUploadInput').addEventListener('change', (e) => processUploadedFiles(e.target.files, false));
+
+        async function processUploadedFiles(fileList, fitIfEmpty) {
+            const files = Array.from(fileList || []);
+            if (!files.length) return;
+            showToast(`Processing ${files.length} file(s)...`, 'info');
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const cleanName = file.name.replace(/\.[^/.]+$/, "");
+                const isFirstAndEmpty = fitIfEmpty && i === 0 && state.layers.length === 0;
+                if (file.type.startsWith('image/')) {
+                    await handleImageFile(file, cleanName, isFirstAndEmpty, i * 25);
+                } else if (file.type.startsWith('video/')) {
+                    await handleVideoFile(file, cleanName, isFirstAndEmpty, i * 25);
+                } else if (file.type.startsWith('audio/')) {
+                    handleAudioOrDocCard(file, 'AUDIO TRACK', '#10b981', '🎵', i * 25);
+                } else if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+                    await handlePdfFile(file, cleanName, isFirstAndEmpty, i * 25);
+                } else {
+                    const ext = file.name.split('.').pop().toUpperCase();
+                    handleAudioOrDocCard(file, `${ext} DOCUMENT`, '#6366f1', '📄', i * 25);
+                }
+            }
+        }
+
+        function handleImageFile(file, cleanName, fitCanvas, offset) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        addImageLayer(img, cleanName, fitCanvas);
+                        const sel = getSelectedLayer();
+                        if (sel && !fitCanvas) { sel.x += offset; sel.y += offset; renderCanvas(); }
+                        resolve();
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function handleVideoFile(file, cleanName, fitCanvas, offset) {
+            return new Promise((resolve) => {
+                const video = document.createElement('video');
+                video.src = URL.createObjectURL(file);
+                video.muted = true; video.loop = true; video.playsInline = true;
+                video.onloadeddata = () => {
+                    dismissEmptyHint();
+                    const vw = video.videoWidth || 640, vh = video.videoHeight || 360;
+                    if (fitCanvas) initCanvasSize(Math.min(vw, 1280), Math.min(vh, 1280));
+                    const scale = Math.min((state.width * 0.8) / vw, (state.height * 0.8) / vh, 1);
+                    const layer = {
+                        id: createLayerId(), type: 'image', name: '🎬 ' + cleanName,
+                        canvas: video, videoElement: video,
+                        x: state.width / 2 + offset, y: state.height / 2 + offset,
+                        width: Math.round(vw * scale), height: Math.round(vh * scale),
+                        rotation: 0, flipX: 1, flipY: 1, opacity: 1,
+                        blendMode: 'source-over', visible: true, locked: false,
+                        filters: createDefaultFilters()
+                    };
+                    state.layers.push(layer);
+                    selectLayer(layer.id);
+                    video.play();
+                    const loop = () => {
+                        if (state.layers.some(l => l.id === layer.id && l.visible)) renderCanvas();
+                        if (!video.paused && !video.ended) requestAnimationFrame(loop);
+                    };
+                    requestAnimationFrame(loop);
+                    saveHistoryState(`Added Video: ${cleanName}`);
+                    resolve();
+                };
+            });
+        }
+
+        async function handlePdfFile(file, cleanName, fitCanvas, offset) {
+            try {
+                if (!window.pdfjsLib) throw new Error('No PDF.js');
+                const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+                const page = await pdf.getPage(1);
+                const viewport = page.getViewport({ scale: 1.5 });
+                const pdfCanvas = document.createElement('canvas');
+                pdfCanvas.width = viewport.width; pdfCanvas.height = viewport.height;
+                await page.render({ canvasContext: pdfCanvas.getContext('2d'), viewport }).promise;
+                addImageLayer(pdfCanvas, `📄 ${cleanName} (P.1)`, fitCanvas);
+                const sel = getSelectedLayer();
+                if (sel && !fitCanvas) { sel.x += offset; sel.y += offset; renderCanvas(); }
+            } catch (e) {
+                handleAudioOrDocCard(file, 'PDF DOCUMENT', '#ef4444', '📕', offset);
+            }
+        }
+
+        function handleAudioOrDocCard(file, badgeLabel, accentColor, iconEmoji, offset) {
+            dismissEmptyHint();
+            const cardCanvas = document.createElement('canvas');
+            cardCanvas.width = 520; cardCanvas.height = 160;
+            const c = cardCanvas.getContext('2d');
+            c.fillStyle = '#0f172a';
+            roundRect(c, 4, 4, 512, 152, 24);
+            c.fill(); c.lineWidth = 4; c.strokeStyle = accentColor; c.stroke();
+            c.font = '56px sans-serif'; c.textBaseline = 'middle'; c.fillText(iconEmoji, 32, 82);
+            c.fillStyle = accentColor; c.font = 'bold 16px Inter, sans-serif'; c.fillText(badgeLabel, 115, 52);
+            c.fillStyle = '#ffffff'; c.font = 'bold 24px Outfit, sans-serif';
+            c.fillText(file.name.length > 26 ? file.name.slice(0, 24) + '...' : file.name, 115, 88);
+            c.fillStyle = '#94a3b8'; c.font = '15px Inter, sans-serif';
+            c.fillText(`Size: ${(file.size / 1024).toFixed(1)} KB • Ready`, 115, 120);
+            if (file.type.startsWith('audio/')) {
+                const audio = new Audio(URL.createObjectURL(file));
+                audio.play().catch(() => {});
+                showToast(`Playing audio: ${file.name}`, 'success');
+            }
+            addImageLayer(cardCanvas, `${iconEmoji} ${file.name}`, false);
+            const sel = getSelectedLayer();
+            if (sel) { sel.x += offset; sel.y += offset; renderCanvas(); }
+        }
+
+        canvasViewport.addEventListener('dragover', (e) => { e.preventDefault(); canvasViewport.classList.add('ring-2', 'ring-purple-500'); });
+        canvasViewport.addEventListener('dragleave', () => canvasViewport.classList.remove('ring-2', 'ring-purple-500'));
+        canvasViewport.addEventListener('drop', (e) => {
+            e.preventDefault(); canvasViewport.classList.remove('ring-2', 'ring-purple-500');
+            if (e.dataTransfer.files && e.dataTransfer.files.length) processUploadedFiles(e.dataTransfer.files, state.layers.length === 0);
+        });
+
+        // ================= CANVAS RENDER PIPELINE =================
+        function renderCanvas(forExport = false) {
+            ctx.clearRect(0, 0, state.width, state.height);
+            if (state.bgColor && state.bgColor !== 'transparent') {
+                ctx.fillStyle = state.bgColor;
+                ctx.fillRect(0, 0, state.width, state.height);
+            }
+            state.layers.forEach(layer => {
+                if (!layer.visible) return;
+                ctx.save();
+                ctx.globalAlpha = layer.opacity;
+                ctx.globalCompositeOperation = layer.blendMode || 'source-over';
+                ctx.translate(layer.x, layer.y);
+                ctx.rotate((layer.rotation * Math.PI) / 180);
+                ctx.scale(layer.flipX || 1, layer.flipY || 1);
+
+                if (layer.type === 'image' || layer.type === 'drawing') {
+                    if (layer.type === 'image' && layer.filters) {
+                        const f = layer.filters;
+                        ctx.filter = `brightness(${f.brightness}%) contrast(${f.contrast}%) saturate(${f.saturate}%) hue-rotate(${f.hue}deg) blur(${f.blur}px) sepia(${f.sepia}%)`;
+                    }
+                    ctx.drawImage(layer.canvas, -layer.width / 2, -layer.height / 2, layer.width, layer.height);
+                    ctx.filter = 'none';
+                    if (layer.type === 'image' && layer.filters && layer.filters.vignette > 0) {
+                        const grad = ctx.createRadialGradient(0, 0, layer.width * 0.25, 0, 0, Math.max(layer.width, layer.height) * 0.7);
+                        grad.addColorStop(0, 'rgba(0,0,0,0)');
+                        grad.addColorStop(1, `rgba(0,0,0,${layer.filters.vignette / 100})`);
+                        ctx.fillStyle = grad;
+                        ctx.fillRect(-layer.width / 2, -layer.height / 2, layer.width, layer.height);
+                    }
+                    if (!forExport && layer.maskCanvas) {
+                        ctx.globalAlpha = 0.65;
+                        ctx.drawImage(layer.maskCanvas, -layer.width / 2, -layer.height / 2, layer.width, layer.height);
+                    }
+                } else if (layer.type === 'text') renderTextLayer(ctx, layer);
+                else if (layer.type === 'sticker') renderStickerLayer(ctx, layer);
+                ctx.restore();
+            });
+            if (!forExport) {
+                drawSelectionHandles();
+                if (state.activeTab === 'crop' && state.cropBox) drawCropOverlay();
+            }
+        }
+
+        function renderTextLayer(c, layer) {
+            const lines = (layer.text || 'Text').split('\n');
+            c.font = `${layer.fontStyle} ${layer.fontWeight} ${layer.fontSize}px "${layer.fontFamily}", sans-serif`;
+            c.textAlign = layer.align || 'center'; c.textBaseline = 'middle';
+            let maxLineW = 40;
+            lines.forEach(line => {
+                const w = c.measureText(line).width + (line.length * (layer.letterSpacing || 0));
+                if (w > maxLineW) maxLineW = w;
+            });
+            const lineHeight = layer.fontSize * 1.22;
+            layer.width = maxLineW + 36;
+            layer.height = lines.length * lineHeight + 24;
+            if (layer.bgPillColor && layer.bgPillColor !== 'transparent') {
+                c.fillStyle = layer.bgPillColor;
+                roundRect(c, -layer.width / 2, -layer.height / 2, layer.width, layer.height, 18);
+                c.fill();
+            }
+            if (layer.shadowBlur > 0) {
+                c.shadowColor = layer.shadowColor || 'rgba(0,0,0,0.7)';
+                c.shadowBlur = layer.shadowBlur; c.shadowOffsetX = 3; c.shadowOffsetY = 3;
+            }
+            if (layer.colorMode === 'gradient') {
+                const grad = c.createLinearGradient(-layer.width / 2, -layer.height / 2, layer.width / 2, layer.height / 2);
+                grad.addColorStop(0, layer.color1 || '#ffffff');
+                grad.addColorStop(1, layer.color2 || '#a855f7');
+                c.fillStyle = grad;
+            } else c.fillStyle = layer.color1 || '#ffffff';
+
+            lines.forEach((line, idx) => {
+                const yOffset = (idx - (lines.length - 1) / 2) * lineHeight;
+                const xOffset = layer.align === 'left' ? -layer.width / 2 + 18 : (layer.align === 'right' ? layer.width / 2 - 18 : 0);
+                if (layer.strokeWidth > 0) {
+                    c.lineWidth = layer.strokeWidth; c.strokeStyle = layer.strokeColor || '#000000';
+                    c.lineJoin = 'round'; c.strokeText(line, xOffset, yOffset);
+                }
+                c.fillText(line, xOffset, yOffset);
+                if (layer.underline) {
+                    const lw = c.measureText(line).width;
+                    c.fillRect(-lw / 2, yOffset + layer.fontSize * 0.45, lw, Math.max(3, layer.fontSize * 0.06));
+                }
+            });
+        }
+
+        function renderStickerLayer(c, layer) {
+            if (!layer.isShape) {
+                if (layer.content.length > 2) {
+                    const w = layer.width, h = layer.height * 0.48;
+                    const grad = c.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+                    grad.addColorStop(0, '#a855f7'); grad.addColorStop(1, '#ec4899');
+                    c.fillStyle = grad; roundRect(c, -w / 2, -h / 2, w, h, h / 2); c.fill();
+                    c.lineWidth = 3; c.strokeStyle = '#ffffff'; c.stroke();
+                    c.fillStyle = '#ffffff'; c.font = `800 ${Math.round(h * 0.48)}px "Outfit", sans-serif`;
+                    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(layer.content, 0, 2);
+                } else {
+                    c.font = `${Math.round(layer.width * 0.85)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+                    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(layer.content, 0, 4);
                 }
             } else {
-                showFallbackErrorUI();
-            }
-        }).catch(() => {
-            showFallbackErrorUI();
-        });
-    } else {
-        initDashboardFramework();
-    }
-
-    function showFallbackErrorUI() {
-        document.getElementById('main-admin-ui').style.display = 'none';
-        document.getElementById('redirect-ui').style.display = 'block';
-    }
-
-    function initDashboardFramework() {
-        listenToDatabaseLinksHistory();
-        listenToPanelsDatabaseHistory();
-
-        window.toggleBadgeState = (panelId, isChecked) => {
-            const badge = document.getElementById(`badge_${panelId}`);
-            if(badge) {
-                badge.innerText = isChecked ? 'active' : 'deactivated';
-                badge.style.color = isChecked ? '#10b981' : '#ef4444';
-                badge.style.background = isChecked ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)';
-            }
-        };
-    }
-
-    // ==========================================
-    // REAL-TIME LISTENER FOR ENGINE PANELS
-    // ==========================================
-    function listenToPanelsDatabaseHistory() {
-        onValue(nodesRef, (snapshot) => {
-            const container = document.getElementById('dynamicPanelsContainer');
-            const historyContainer = document.getElementById('panelsHistoryContainer');
-            
-            container.innerHTML = "";
-            historyContainer.innerHTML = "";
-
-            if (!snapshot.exists()) {
-                container.innerHTML = `<div class="no-data">No active panels deployed. Enter custom configurations below.</div>`;
-                historyContainer.innerHTML = `<div class="no-data">No dynamic panel engines logged.</div>`;
-                globalPanelsObject = {};
-                return;
-            }
-
-            globalPanelsObject = snapshot.val();
-            
-            for (const panelId in globalPanelsObject) {
-                const currentData = globalPanelsObject[panelId];
-                const isActive = currentData.status === "active";
-
-                const configBlockHtml = `
-                    <div class="panel-section" data-id="${panelId}">
-                        <div class="panel-header-row">
-                            <div class="panel-title"><i class="fas fa-layer-group"></i> ${panelId.toUpperCase()}</div>
-                            <div style="display: flex; align-items: center; gap: 8px;">
-                                <span class="status-badge" id="badge_${panelId}" style="background: ${isActive ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)'}; color: ${isActive ? '#10b981' : '#ef4444'};">
-                                    ${currentData.status}
-                                </span>
-                                <label class="switch">
-                                    <input type="checkbox" id="toggle_${panelId}" ${isActive ? 'checked' : ''} onchange="window.toggleBadgeState('${panelId}', this.checked)">
-                                    <span class="slider"></span>
-                                </label>
-                            </div>
-                        </div>
-                        <div class="controls-row">
-                            <div class="form-group">
-                                <label>Cooldown Intermission (Minutes)</label>
-                                <input type="number" id="input_${panelId}" value="${currentData.cooldown_minutes || 5}" min="1" max="1440">
-                            </div>
-                        </div>
-                    </div>`;
-                container.insertAdjacentHTML('beforeend', configBlockHtml);
-
-                const panelHistoryCardHtml = `
-                    <div class="history-card">
-                        <div class="history-row">
-                            <span class="history-id"><i class="fas fa-microchip"></i> #${panelId}</span>
-                            <span class="status-badge" style="background: ${isActive ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)'}; color: ${isActive ? '#10b981' : '#ef4444'};">${currentData.status}</span>
-                        </div>
-                        <div class="history-meta">Cooldown: <b>${currentData.cooldown_minutes} Mins</b></div>
-                        <div class="history-actions">
-                            <button class="btn-h-edit" onclick="triggerPanelRecompilation('${panelId}')"><i class="fas fa-edit"></i> Edit Engine</button>
-                            <button class="btn-h-del" onclick="completelyPurgePanelEngine('${panelId}')"><i class="fas fa-trash-alt"></i> Delete Engine</button>
-                        </div>
-                    </div>`;
-                historyContainer.insertAdjacentHTML('beforeend', panelHistoryCardHtml);
-            }
-        });
-    }
-
-    // ==========================================
-    // REAL-TIME LISTENER FOR HOSTED HTML LINKS
-    // ==========================================
-    function listenToDatabaseLinksHistory() {
-        onValue(ref(db, hostedLinksNodePath), (snapshot) => {
-            const container = document.getElementById('htmlLinksHistoryContainer');
-            container.innerHTML = "";
-
-            if (!snapshot.exists()) {
-                container.innerHTML = `<div class="no-data">No custom HTML hosted links logged in database core logs.</div>`;
-                return;
-            }
-
-            const linksCollectionData = snapshot.val();
-            Object.keys(linksCollectionData).reverse().forEach(slugKey => {
-                const targetLinkItem = linksCollectionData[slugKey];
-                const cleanAbsoluteHashUrl = window.location.origin + window.location.pathname + "#" + slugKey;
-                const formattedDateString = new Date(targetLinkItem.timestamp).toLocaleString();
-
-                const linkHistoryCardTemplate = `
-                    <div class="history-card">
-                        <div class="history-row">
-                            <span class="history-id"><i class="fas fa-link"></i> /#${slugKey}</span>
-                            <span class="history-meta">${formattedDateString}</span>
-                        </div>
-                        <div class="history-meta" style="color: #64748b; font-family: monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Data Payload size: ${targetLinkItem.encrypted_data.length} chars</div>
-                        <div class="history-actions">
-                            <button class="btn-h-copy" onclick="directCopyBufferToClipboard('${cleanAbsoluteHashUrl}')"><i class="fas fa-copy"></i> URL</button>
-                            <button class="btn-h-edit" onclick="setupLinkDataForActiveEdit('${slugKey}')"><i class="fas fa-edit"></i> Edit Link</button>
-                            <button class="btn-h-del" onclick="completelyPurgeCloudLink('${slugKey}')"><i class="fas fa-trash-alt"></i> Delete</button>
-                        </div>
-                    </div>`;
-                container.insertAdjacentHTML('beforeend', linkHistoryCardTemplate);
-            });
-        });
-    }
-
-    // ==========================================
-    // GLOBAL CONTROLLERS & DATA MODIFICATION
-    // ==========================================
-    window.directCopyBufferToClipboard = (textStreamValue) => {
-        navigator.clipboard.writeText(textStreamValue).then(() => {
-            alert("Secure executable hash address copied directly to clipboard!");
-        });
-    };
-
-    window.completelyPurgeCloudLink = async (targetSlugKey) => {
-        if (confirm(`Are you sure you want to delete /#${targetSlugKey}? Users opening it will face a "PAGE NOT WORKING" error layout.`)) {
-            try {
-                await remove(ref(db, `${hostedLinksNodePath}/${targetSlugKey}`));
-                alert("Cloud link frame purged successfully.");
-            } catch (err) { alert("Failed to clear network record node."); }
-        }
-    };
-
-    window.completelyPurgePanelEngine = async (targetPanelIdKey) => {
-        if (confirm(`Delete engine key entity [${targetPanelIdKey}] completely? The embedded instances will show "CONFIG EXPIRED" layouts.`)) {
-            try {
-                await remove(ref(db, `admin_settings/dynamic_panels/${targetPanelIdKey}`));
-                alert("Dynamic configuration engine cleared successfully.");
-            } catch (err) { alert("Failed to clear database entry entity node."); }
-        }
-    };
-
-    // SETUP EDIT MODE FOR HOSTED HTML LINKS (Allows slug rename/edit)
-    window.setupLinkDataForActiveEdit = async (targetSlugKey) => {
-        try {
-            const dataSnapshot = await get(ref(db, `${hostedLinksNodePath}/${targetSlugKey}`));
-            if (dataSnapshot.exists()) {
-                activeEditingSlugKey = targetSlugKey;
-                originalEditingSlugKey = targetSlugKey; // Store original key references
-                
-                const cloudRecordItem = dataSnapshot.val();
-                
-                document.getElementById('uploadLinkName').value = targetSlugKey;
-                document.getElementById('uploadLinkName').disabled = false; // ALLOW EDIT/RENAME SLUG
-                document.getElementById('rawHtmlInput').value = decodeURIComponent(escape(atob(cloudRecordItem.encrypted_data)));
-                
-                document.getElementById('encryptUploadBtn').innerText = "Update & Synchronize Cloud Entry Link";
-                document.getElementById('cancelLinkEditBtn').style.display = "block";
-                
-                switchControlTab('tab-encryptor');
-                window.scrollTo({ top: document.getElementById('uploadLinkName').offsetTop - 20, behavior: 'smooth' });
-            }
-        } catch (e) { alert("Error fetching data record reference payload."); }
-    };
-
-    document.getElementById('cancelLinkEditBtn').addEventListener('click', () => {
-        resetLinkHostingInputFields();
-    });
-
-    function resetLinkHostingInputFields() {
-        activeEditingSlugKey = null;
-        originalEditingSlugKey = null;
-        document.getElementById('uploadLinkName').value = "";
-        document.getElementById('uploadLinkName').disabled = false;
-        document.getElementById('rawHtmlInput').value = "";
-        document.getElementById('encryptUploadBtn').innerText = "Encrypt & Deploy Secure Cloud Link";
-        document.getElementById('cancelLinkEditBtn').style.display = "none";
-        document.getElementById('uploadOutputContainer').style.display = 'none';
-    }
-
-    // TRIGGER COMPILATION & ALLOW UNIQUE PANEL ID EDITING
-    window.triggerPanelRecompilation = async (targetPanelIdKey) => {
-        document.getElementById('newPanelId').value = targetPanelIdKey;
-        document.getElementById('newPanelId').disabled = false; // Keep open for modification edits
-        
-        // Pull latest generated code preview structure to code output
-        document.getElementById('generateBtn').click();
-        switchControlTab('tab-generator');
-        window.scrollTo({ top: document.getElementById('newPanelId').offsetTop - 20, behavior: 'smooth' });
-    };
-
-    // Save Multi-Panel Elements Settings Loop
-    document.getElementById('saveBtn').addEventListener('click', async () => {
-        const sections = document.querySelectorAll('.panel-section');
-        let dataToUpdate = {};
-        sections.forEach(sec => {
-            const id = sec.getAttribute('data-id');
-            const cooldownValue = parseInt(document.getElementById(`input_${id}`).value);
-            const statusCheck = document.getElementById(`toggle_${id}`).checked ? "active" : "deactivated";
-            if (!isNaN(cooldownValue) && cooldownValue >= 1) {
-                dataToUpdate[id] = { cooldown_minutes: cooldownValue, status: statusCheck };
-            }
-        });
-        try {
-            await set(nodesRef, dataToUpdate);
-            const alertBox = document.getElementById('successAlert');
-            alertBox.style.display = 'block';
-            setTimeout(() => { alertBox.style.display = 'none'; }, 3000);
-        } catch (e) { alert("Error updating cloud node elements configuration databases."); }
-    });
-
-    // Encrypt & Upload Logic Workflow (Supports Slug Renaming Engine logic)
-    document.getElementById('encryptUploadBtn').addEventListener('click', async () => {
-        const rawCodeTextValue = document.getElementById('rawHtmlInput').value.trim();
-        let targetSlugKey = document.getElementById('uploadLinkName').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
-
-        if (!rawCodeTextValue || !targetSlugKey) {
-            alert("Validation failure. Ensure HTML string syntax code and valid URL string identifier parameters are assigned.");
-            return;
-        }
-
-        // If target slug is renamed/edited, remove old cloud instance entries safely
-        if (originalEditingSlugKey && originalEditingSlugKey !== targetSlugKey) {
-            const duplicateCheck = await get(ref(db, `${hostedLinksNodePath}/${targetSlugKey}`));
-            if (duplicateCheck.exists()) {
-                if(!confirm("The new slug ID name already exists. Overwrite it?")) {
-                    return;
+                const r = layer.width * 0.42;
+                c.strokeStyle = layer.shapeColor || '#fbbf24';
+                c.fillStyle = (layer.shapeColor || '#fbbf24') + '33';
+                c.lineWidth = Math.max(4, layer.width * 0.045);
+                c.shadowColor = layer.shapeColor || '#fbbf24'; c.shadowBlur = 18;
+                c.beginPath();
+                if (layer.content === 'circle-ring') c.arc(0, 0, r, 0, Math.PI * 2);
+                else if (layer.content === 'star') drawStarPath(c, 0, 0, 5, r, r * 0.45);
+                else if (layer.content === 'heart') {
+                    c.moveTo(0, r * 0.35);
+                    c.bezierCurveTo(-r * 1.1, -r * 0.5, -r * 0.5, -r * 1.1, 0, -r * 0.35);
+                    c.bezierCurveTo(r * 0.5, -r * 1.1, r * 1.1, -r * 0.5, 0, r * 0.35);
+                } else if (layer.content === 'bolt') {
+                    c.moveTo(r * 0.15, -r); c.lineTo(-r * 0.55, r * 0.1); c.lineTo(0, r * 0.1);
+                    c.lineTo(-r * 0.15, r); c.lineTo(r * 0.55, -r * 0.1); c.lineTo(0, -r * 0.1); c.closePath();
+                } else if (layer.content === 'crown') {
+                    c.moveTo(-r * 0.8, r * 0.5); c.lineTo(-r * 0.9, -r * 0.4); c.lineTo(-r * 0.35, r * 0.05);
+                    c.lineTo(0, -r * 0.6); c.lineTo(r * 0.35, r * 0.05); c.lineTo(r * 0.9, -r * 0.4); c.lineTo(r * 0.8, r * 0.5); c.closePath();
+                } else {
+                    c.moveTo(-r * 0.8, -r * 0.25); c.lineTo(r * 0.1, -r * 0.25); c.lineTo(r * 0.1, -r * 0.65);
+                    c.lineTo(r * 0.85, 0); c.lineTo(r * 0.1, r * 0.65); c.lineTo(r * 0.1, r * 0.25); c.lineTo(-r * 0.8, r * 0.25); c.closePath();
                 }
+                c.fill(); c.stroke();
             }
-            await remove(ref(db, `${hostedLinksNodePath}/${originalEditingSlugKey}`));
         }
 
-        const encryptedStringBase64Stream = btoa(unescape(encodeURIComponent(rawCodeTextValue)));
+        function drawStarPath(c, cx, cy, spikes, outerR, innerR) {
+            let rot = (Math.PI / 2) * 3, step = Math.PI / spikes;
+            c.moveTo(cx, cy - outerR);
+            for (let i = 0; i < spikes; i++) {
+                c.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR); rot += step;
+                c.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR); rot += step;
+            }
+            c.closePath();
+        }
 
-        try {
-            await set(ref(db, `${hostedLinksNodePath}/${targetSlugKey}`), {
-                encrypted_data: encryptedStringBase64Stream,
-                timestamp: Date.now()
+        function roundRect(c, x, y, w, h, r) {
+            c.beginPath(); c.moveTo(x + r, y);
+            c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+            c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+        }
+
+        function drawSelectionHandles() {
+            const layer = getSelectedLayer();
+            if (!layer || !layer.visible || state.activeTab === 'draw' || state.activeTab === 'crop' || state.specialMode) return;
+            const handleRadius = Math.max(10, 11 / state.zoom);
+            ctx.save();
+            ctx.translate(layer.x, layer.y);
+            ctx.rotate((layer.rotation * Math.PI) / 180);
+            const hw = layer.width / 2, hh = layer.height / 2;
+            ctx.strokeStyle = '#a855f7'; ctx.lineWidth = Math.max(2, 2.5 / state.zoom);
+            ctx.setLineDash([8 / state.zoom, 5 / state.zoom]); ctx.strokeRect(-hw, -hh, layer.width, layer.height); ctx.setLineDash([]);
+            if (Math.abs(layer.x - state.width / 2) < 6) {
+                ctx.save(); ctx.rotate(-(layer.rotation * Math.PI) / 180);
+                ctx.strokeStyle = '#10b981'; ctx.lineWidth = 1.5 / state.zoom;
+                ctx.beginPath(); ctx.moveTo(0, -state.height); ctx.lineTo(0, state.height); ctx.stroke(); ctx.restore();
+            }
+            ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 3 / state.zoom;
+            ctx.beginPath(); ctx.arc(hw, hh, handleRadius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            const rotY = -hh - (32 / state.zoom);
+            ctx.beginPath(); ctx.moveTo(0, -hh); ctx.lineTo(0, rotY); ctx.strokeStyle = '#fbbf24'; ctx.stroke();
+            ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(0, rotY, handleRadius, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+
+        function getCanvasCoords(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: (clientX - rect.left) * (canvas.width / rect.width),
+                y: (clientY - rect.top) * (canvas.height / rect.height),
+                clientX, clientY
+            };
+        }
+
+        function setupEvents() {
+            const brushCursor = document.getElementById('brushCursor');
+            canvas.addEventListener('pointerdown', (e) => {
+                const pt = getCanvasCoords(e);
+                state.dragStartX = pt.x; state.dragStartY = pt.y;
+                state.lastPointerX = pt.x; state.lastPointerY = pt.y;
+                if (state.specialMode === 'pick-bg-color') {
+                    removeBackgroundByColorAt(Math.round(pt.x), Math.round(pt.y));
+                    cancelSpecialMode(); return;
+                }
+                if (state.activeTab === 'crop' && state.cropBox) { state.isDragging = true; state.dragMode = 'crop-move'; return; }
+                if (state.activeTab === 'draw' || state.specialMode === 'inpaint-mask') {
+                    state.isDragging = true;
+                    const mode = state.specialMode === 'inpaint-mask' ? 'inpaint' : state.brushMode;
+                    state.dragMode = mode;
+                    if (mode === 'draw') ensureDrawingLayer();
+                    else {
+                        const sel = getSelectedLayer();
+                        if (!sel || sel.type !== 'image') {
+                            const imgLayer = [...state.layers].reverse().find(l => l.type === 'image');
+                            if (imgLayer) selectLayer(imgLayer.id);
+                            else { showToast('Upload an image first!', 'warning'); state.isDragging = false; return; }
+                        }
+                    }
+                    applyBrushStroke(pt.x, pt.y, pt.x, pt.y); renderCanvas(); return;
+                }
+                const sel = getSelectedLayer();
+                if (sel && sel.visible && !sel.locked) {
+                    const local = worldToLayerLocal(pt.x, pt.y, sel);
+                    const hw = sel.width / 2, hh = sel.height / 2, hitTol = Math.max(22, 26 / state.zoom);
+                    const rotY = -hh - (32 / state.zoom);
+                    if (Math.hypot(local.x, local.y - rotY) <= hitTol) { state.isDragging = true; state.dragMode = 'rotate'; state.initialLayerState = { ...sel }; return; }
+                    if (Math.hypot(local.x - hw, local.y - hh) <= hitTol) { state.isDragging = true; state.dragMode = 'scale'; state.initialLayerState = { ...sel }; return; }
+                }
+                let hitLayer = null;
+                for (let i = state.layers.length - 1; i >= 0; i--) {
+                    const l = state.layers[i];
+                    if (!l.visible || l.locked) continue;
+                    const local = worldToLayerLocal(pt.x, pt.y, l);
+                    if (Math.abs(local.x) <= l.width / 2 && Math.abs(local.y) <= l.height / 2) { hitLayer = l; break; }
+                }
+                if (hitLayer) { selectLayer(hitLayer.id); state.isDragging = true; state.dragMode = 'move'; state.initialLayerState = { x: hitLayer.x, y: hitLayer.y }; }
+                else selectLayer(null);
             });
 
-            const absoluteCleanPermanentLink = window.location.origin + window.location.pathname + "#" + targetSlugKey;
-            document.getElementById('generatedLinkSpan').innerText = absoluteCleanPermanentLink;
-            document.getElementById('uploadOutputContainer').style.display = 'block';
-
-            navigator.clipboard.writeText(absoluteCleanPermanentLink).then(() => {
-                alert("Cloud deployment link successfully processed and synchronized!");
-                resetLinkHostingInputFields();
+            window.addEventListener('pointermove', (e) => {
+                if ((state.activeTab === 'draw' || state.specialMode === 'inpaint-mask') && e.target === canvas) {
+                    const s = state.brushSize * state.zoom;
+                    brushCursor.style.display = 'block'; brushCursor.style.width = s + 'px'; brushCursor.style.height = s + 'px';
+                    brushCursor.style.left = e.clientX + 'px'; brushCursor.style.top = e.clientY + 'px';
+                } else brushCursor.style.display = 'none';
+                if (!state.isDragging) return;
+                const pt = getCanvasCoords(e);
+                if (state.dragMode === 'draw' || state.dragMode === 'erase' || state.dragMode === 'inpaint') {
+                    applyBrushStroke(state.lastPointerX, state.lastPointerY, pt.x, pt.y);
+                    state.lastPointerX = pt.x; state.lastPointerY = pt.y; renderCanvas(); return;
+                }
+                if (state.dragMode === 'crop-move' && state.cropBox) {
+                    state.cropBox.x = Math.max(0, Math.min(state.width - state.cropBox.w, state.cropBox.x + (pt.x - state.lastPointerX)));
+                    state.cropBox.y = Math.max(0, Math.min(state.height - state.cropBox.h, state.cropBox.y + (pt.y - state.lastPointerY)));
+                    state.lastPointerX = pt.x; state.lastPointerY = pt.y; renderCanvas(); return;
+                }
+                const sel = getSelectedLayer();
+                if (!sel) return;
+                if (state.dragMode === 'move') {
+                    let nx = state.initialLayerState.x + (pt.x - state.dragStartX);
+                    let ny = state.initialLayerState.y + (pt.y - state.dragStartY);
+                    if (Math.abs(nx - state.width / 2) < 8) nx = state.width / 2;
+                    if (Math.abs(ny - state.height / 2) < 8) ny = state.height / 2;
+                    sel.x = nx; sel.y = ny; renderCanvas();
+                } else if (state.dragMode === 'scale') {
+                    const ratio = Math.max(0.15, Math.hypot(pt.x - sel.x, pt.y - sel.y) / Math.max(10, Math.hypot(state.dragStartX - sel.x, state.dragStartY - sel.y)));
+                    if (sel.type === 'text') sel.fontSize = Math.max(14, Math.round(state.initialLayerState.fontSize * ratio));
+                    else { sel.width = Math.max(24, Math.round(state.initialLayerState.width * ratio)); sel.height = Math.max(24, Math.round(state.initialLayerState.height * ratio)); }
+                    renderCanvas();
+                } else if (state.dragMode === 'rotate') {
+                    sel.rotation = Math.round(Math.atan2(pt.y - sel.y, pt.x - sel.x) * (180 / Math.PI) + 90); renderCanvas();
+                }
             });
-        } catch (err) { alert("Cloud pipeline deployment network link timeout processing error."); }
-    });
 
-    // Panel Engine Generator Logic Sequence Execution Block
-    document.getElementById('generateBtn').addEventListener('click', async () => {
-        const rawPanelIdStringKey = document.getElementById('newPanelId').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
-        if (!rawPanelIdStringKey) { alert("Invalid structural unique Panel ID assigned."); return; }
+            window.addEventListener('pointerup', () => {
+                if (!state.isDragging) return;
+                const mode = state.dragMode; state.isDragging = false; state.dragMode = null;
+                if (mode === 'draw') saveHistoryState('Brush Stroke');
+                else if (mode === 'erase') saveHistoryState('Erased Area');
+                else if (mode === 'move') saveHistoryState('Moved Layer');
+                else if (mode === 'scale') saveHistoryState('Resized Layer');
+                else if (mode === 'rotate') saveHistoryState('Rotated Layer');
+            });
 
-        if (!globalPanelsObject[rawPanelIdStringKey]) {
-            globalPanelsObject[rawPanelIdStringKey] = { cooldown_minutes: 5, status: "active" };
-            await set(nodesRef, globalPanelsObject);
+            window.addEventListener('keydown', (e) => {
+                if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
+                else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
+                else if (e.key === 'Delete' || e.key === 'Backspace') { const sel = getSelectedLayer(); if (sel) deleteLayer(sel.id); }
+            });
         }
 
-        let compiledEngineTemplateBody = `<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>CREDIT POINTS </title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        body { background: #030712; color: #fff; font-family: sans-serif; text-align: center; padding: 40px 20px; }
-        .box { background: #111827; padding: 30px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.08); max-width: 380px; margin: auto; }
-        .panel-badge { background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); padding: 4px 12px; border-radius: 50px; font-size: 11px; font-weight: bold; text-transform: uppercase; margin-bottom: 15px; display: inline-block; }
-        .icon { font-size: 50px; color: #fbbf24; margin-bottom: 20px; }
-        .bar-bg { background: #1f2937; height: 8px; border-radius: 10px; margin: 25px 0; overflow: hidden; }
-        .bar-fill { background: linear-gradient(90deg, #10b981, #059669); height: 100%; width: 0%; transition: width 1s linear; }
-        .status { font-weight: bold; color: #94a3b8; font-size: 14px; text-transform: uppercase; }
-        .device-display { background: #090d16; padding: 14px; border: 1px solid #1e293b; border-radius: 12px; color: #fbbf24; font-size: 16px; font-weight: bold; }
-    </style>
-</head>
-<body>
-    <div class="box">
-        <div class="panel-badge"><i class="fas fa-robot"></i> CREDIT POINT CENTRE</div>
-        <div id="iconContainer"><i class="fas fa-bolt icon"></i></div>
-        <h2 style="margin:0 0 10px 0; font-size: 20px;">CREDIT POINTS</h2>
-        <p style="color:#64748b; font-size:13px; margin:0 0 15px 0;" id="descText">LOADING...</p>
-        <div id="deviceBox" style="display:none; margin-top: 15px; text-align: left;">
-            <span style="font-size: 11px; color: #94a3b8; text-transform: uppercase; font-weight: bold;"><i class="fas fa-terminal"></i> Profile Node Match</span>
-            <div id="deviceIdLabel" class="device-display">SCANNING ...</div>
-        </div>
-        <div class="bar-bg"><div id="progress" class="bar-fill"></div></div>
-        <div id="txt" class="status">CHECKING...</div>
-    </div>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getDatabase, ref, get, runTransaction, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
-
-        const firebaseConfig = { apiKey: "AIzaSyDnM9ry5JreqjRXqQVUSiaBzudXuaAF-QI", databaseURL: "https://send-message-b178e-default-rtdb.asia-southeast1.firebasedatabase.app" };
-        const app = initializeApp(firebaseConfig); const db = getDatabase(app);
-        const CURRENT_PANEL_KEY = "__PANEL_ID__";
-
-        async function getIP() { try { const r = await fetch('https://api.ipify.org?format=json'); const d = await r.json(); return d.ip || "UNKNOWN"; } catch(e) { return "OFFLINE"; } }
-        function updateUI(title, desc, icon, txt, progress) {
-            document.getElementById('deviceBox').style.display = 'block'; document.getElementById('deviceIdLabel').innerText = title;
-            document.getElementById('descText').innerText = desc; document.getElementById('iconContainer').innerHTML = icon;
-            document.getElementById('txt').innerHTML = txt; document.getElementById('progress').style.width = progress;
+        function worldToLayerLocal(wx, wy, layer) {
+            const dx = wx - layer.x, dy = wy - layer.y, rad = (-layer.rotation * Math.PI) / 180;
+            return { x: dx * Math.cos(rad) - dy * Math.sin(rad), y: dx * Math.sin(rad) + dy * Math.cos(rad) };
         }
 
-        window.addEventListener('DOMContentLoaded', async () => {
-            const ip = await getIP(); const now = Date.now();
-            try {
-                const snapConfig = await get(ref(db, 'admin_settings/dynamic_panels/' + CURRENT_PANEL_KEY));
-                if(!snapConfig.exists() || snapConfig.val().status !== "active") {
-                    return updateUI("TERMINATED !", "System channel access offline.", '<i class="fas fa-ban icon" style="color:#ef4444;"></i>', "EXPIRED", "0%");
+        function applyBrushStroke(x1, y1, x2, y2) {
+            const mode = state.dragMode;
+            if (mode === 'draw') {
+                const dCtx = ensureDrawingLayer().canvas.getContext('2d');
+                dCtx.save(); dCtx.lineCap = 'round'; dCtx.lineJoin = 'round'; dCtx.lineWidth = state.brushSize;
+                dCtx.strokeStyle = state.brushColor; dCtx.globalAlpha = state.brushOpacity;
+                if (state.brushGlow) { dCtx.shadowColor = state.brushColor; dCtx.shadowBlur = state.brushSize * 0.8; }
+                dCtx.beginPath(); dCtx.moveTo(x1, y1); dCtx.lineTo(x2, y2); dCtx.stroke(); dCtx.restore();
+            } else {
+                const sel = getSelectedLayer();
+                if (!sel || sel.type !== 'image') return;
+                const p1 = worldToLayerLocal(x1, y1, sel), p2 = worldToLayerLocal(x2, y2, sel);
+                const sx = sel.canvas.width / sel.width, sy = sel.canvas.height / sel.height;
+                const ix1 = (p1.x + sel.width / 2) * sx, iy1 = (p1.y + sel.height / 2) * sy;
+                const ix2 = (p2.x + sel.width / 2) * sx, iy2 = (p2.y + sel.height / 2) * sy;
+                const nb = state.brushSize * ((sx + sy) / 2);
+                if (mode === 'erase') {
+                    const iCtx = sel.canvas.getContext('2d');
+                    iCtx.save(); iCtx.globalCompositeOperation = 'destination-out'; iCtx.lineCap = 'round'; iCtx.lineJoin = 'round';
+                    iCtx.lineWidth = nb; iCtx.beginPath(); iCtx.moveTo(ix1, iy1); iCtx.lineTo(ix2, iy2); iCtx.stroke(); iCtx.restore();
+                } else if (mode === 'inpaint') {
+                    if (!sel.maskCanvas) { sel.maskCanvas = document.createElement('canvas'); sel.maskCanvas.width = sel.canvas.width; sel.maskCanvas.height = sel.canvas.height; }
+                    const mCtx = sel.maskCanvas.getContext('2d');
+                    mCtx.save(); mCtx.lineCap = 'round'; mCtx.lineJoin = 'round'; mCtx.lineWidth = nb;
+                    mCtx.strokeStyle = '#ef4444'; mCtx.beginPath(); mCtx.moveTo(ix1, iy1); mCtx.lineTo(ix2, iy2); mCtx.stroke(); mCtx.restore();
                 }
-                const localEx = localStorage.getItem('cooldown_'+CURRENT_PANEL_KEY+'_'+ip);
-                if(localEx && now < parseInt(localEx)) {
-                    return updateUI("ALREADY CLAIMED !", "Credit points already synchronization to profile layers.", '<i class="fas fa-lock icon"></i>', "LOCKED", "0%");
-                }
+            }
+        }
 
-                const devicesSnap = await get(ref(db, 'user_devices')); const devices = devicesSnap.val() || {};
-                const matches = []; let inCo = false;
-                for(const id in devices) {
-                    if(devices[id].last_known_ip === ip) {
-                        if(devices[id]['last_time_'+CURRENT_PANEL_KEY] && (now - devices[id]['last_time_'+CURRENT_PANEL_KEY] < snapConfig.val().cooldown_minutes * 60 * 1000)) inCo = true;
-                        matches.push(id);
+        // ================= MAGIC AI TOOLS =================
+        function getTargetImageLayer() {
+            let sel = getSelectedLayer();
+            if (sel && sel.type === 'image') return sel;
+            const found = [...state.layers].reverse().find(l => l.type === 'image');
+            if (found) { selectLayer(found.id); return found; }
+            showToast('Please upload an image first!', 'warning'); return null;
+        }
+
+        function autoRemoveBackground() {
+            const layer = getTargetImageLayer(); if (!layer) return;
+            const c = layer.canvas, cCtx = c.getContext('2d');
+            const imgData = cCtx.getImageData(0, 0, c.width, c.height), d = imgData.data;
+            const corners = [0, (c.width - 1) * 4, ((c.height - 1) * c.width) * 4, (c.height * c.width - 1) * 4];
+            let r = 0, g = 0, b = 0; corners.forEach(i => { r += d[i]; g += d[i + 1]; b += d[i + 2]; });
+            r /= 4; g /= 4; b /= 4;
+            floodFillRemove(imgData, 0, 0, r, g, b, state.bgTolerance);
+            floodFillRemove(imgData, c.width - 1, 0, r, g, b, state.bgTolerance);
+            floodFillRemove(imgData, 0, c.height - 1, r, g, b, state.bgTolerance);
+            floodFillRemove(imgData, c.width - 1, c.height - 1, r, g, b, state.bgTolerance);
+            cCtx.putImageData(imgData, 0, 0); renderCanvas(); saveHistoryState('Auto BG Removed');
+            showToast('Background removed!', 'success');
+        }
+
+        function startPickBgColorMode() {
+            if (!getTargetImageLayer()) return;
+            state.specialMode = 'pick-bg-color';
+            document.getElementById('modeBannerText').textContent = 'Tap on the background color in the image to erase it';
+            document.getElementById('modeBanner').classList.remove('hidden');
+        }
+
+        function removeBackgroundByColorAt(wx, wy) {
+            const layer = getTargetImageLayer(); if (!layer) return;
+            const local = worldToLayerLocal(wx, wy, layer);
+            const ix = Math.round(((local.x + layer.width / 2) / layer.width) * layer.canvas.width);
+            const iy = Math.round(((local.y + layer.height / 2) / layer.height) * layer.canvas.height);
+            if (ix < 0 || iy < 0 || ix >= layer.canvas.width || iy >= layer.canvas.height) return;
+            const cCtx = layer.canvas.getContext('2d');
+            const imgData = cCtx.getImageData(0, 0, layer.canvas.width, layer.canvas.height);
+            const idx = (iy * layer.canvas.width + ix) * 4;
+            floodFillRemove(imgData, ix, iy, imgData.data[idx], imgData.data[idx + 1], imgData.data[idx + 2], state.bgTolerance);
+            cCtx.putImageData(imgData, 0, 0); renderCanvas(); saveHistoryState('Magic Wand BG Removal');
+            showToast('Selected color removed!', 'success');
+        }
+
+        function floodFillRemove(imgData, sx, sy, tr, tg, tb, tolerance) {
+            const w = imgData.width, h = imgData.height, d = imgData.data, visited = new Uint8Array(w * h), stack = [[sx, sy]];
+            const maxDist = tolerance * 2.55, feather = state.bgFeather * 2.2;
+            while (stack.length > 0) {
+                const [x, y] = stack.pop();
+                if (x < 0 || x >= w || y < 0 || y >= h) continue;
+                const pos = y * w + x; if (visited[pos]) continue; visited[pos] = 1;
+                const idx = pos * 4; if (d[idx + 3] === 0) continue;
+                const dist = Math.hypot(d[idx] - tr, d[idx + 1] - tg, d[idx + 2] - tb);
+                if (dist <= maxDist) { d[idx + 3] = 0; stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
+                else if (dist <= maxDist + feather) d[idx + 3] = Math.min(d[idx + 3], Math.round(255 * ((dist - maxDist) / feather)));
+            }
+        }
+
+        function startInpaintMode() {
+            if (!getTargetImageLayer()) return;
+            state.specialMode = 'inpaint-mask';
+            document.getElementById('modeBannerText').textContent = 'Paint red over unwanted object, then click "Erase Object Now"';
+            document.getElementById('modeBanner').classList.remove('hidden');
+            renderToolDrawer();
+        }
+
+        function cancelSpecialMode() {
+            state.specialMode = null;
+            document.getElementById('modeBanner').classList.add('hidden');
+            const layer = getSelectedLayer();
+            if (layer && layer.maskCanvas) { layer.maskCanvas = null; renderCanvas(); }
+            renderToolDrawer();
+        }
+
+        function executeMagicObjectRemoval() {
+            const layer = getTargetImageLayer();
+            if (!layer || !layer.maskCanvas) { showToast('Paint over the object first!', 'warning'); return; }
+            const w = layer.canvas.width, h = layer.canvas.height;
+            const iCtx = layer.canvas.getContext('2d'), imgData = iCtx.getImageData(0, 0, w, h), data = imgData.data;
+            const maskData = layer.maskCanvas.getContext('2d').getImageData(0, 0, w, h).data;
+            const mask = new Uint8Array(w * h); let remaining = 0, safety = 0;
+            for (let i = 0; i < w * h; i++) if (maskData[i * 4 + 3] > 30) { mask[i] = 1; remaining++; }
+            while (remaining > 0 && safety < 180) {
+                safety++;
+                const nextMask = new Uint8Array(mask);
+                for (let y = 1; y < h - 1; y++) {
+                    for (let x = 1; x < w - 1; x++) {
+                        const pos = y * w + x;
+                        if (mask[pos] === 1) {
+                            let r = 0, g = 0, b = 0, a = 0, c = 0;
+                            for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+                                if (!dx && !dy) continue;
+                                const np = (y + dy) * w + (x + dx);
+                                if (mask[np] === 0) { const ni = np * 4; r += data[ni]; g += data[ni + 1]; b += data[ni + 2]; a += data[ni + 3]; c++; }
+                            }
+                            if (c > 0) {
+                                const idx = pos * 4, gr = (Math.random() - 0.5) * 6;
+                                data[idx] = Math.min(255, Math.max(0, Math.round(r / c + gr)));
+                                data[idx + 1] = Math.min(255, Math.max(0, Math.round(g / c + gr)));
+                                data[idx + 2] = Math.min(255, Math.max(0, Math.round(b / c + gr)));
+                                data[idx + 3] = Math.round(a / c);
+                                nextMask[pos] = 0; remaining--;
+                            }
+                        }
                     }
                 }
+                mask.set(nextMask);
+            }
+            iCtx.putImageData(imgData, 0, 0);
+            layer.maskCanvas = null; state.specialMode = null;
+            document.getElementById('modeBanner').classList.add('hidden');
+            renderCanvas(); renderToolDrawer(); saveHistoryState('Magic Object Removed');
+            showToast('Object removed!', 'success');
+        }
 
-                if(inCo) {
-                    localStorage.setItem('cooldown_'+CURRENT_PANEL_KEY+'_'+ip, now + (snapConfig.val().cooldown_minutes * 60 * 1000));
-                    return updateUI("CREDIT ALREADY CLAIMED !", "Interval restrictions validation active.", '<i class="fas fa-lock icon"></i>', "COOLDOWN", "0%");
-                }
-                if(matches.length === 0) return updateUI("NO ACCOUNT FOUND !", "Connect profile network identity to proceed.", '<i class="fas fa-exclamation-triangle style="color:#ef4444;"></i>', "ERROR", "0%");
+        // ================= CROP & TRANSFORM =================
+        function initCropBox(aspect = null) {
+            let w = Math.round(state.width * 0.8), h = Math.round(state.height * 0.8);
+            if (aspect) { if (w / h > aspect) w = Math.round(h * aspect); else h = Math.round(w / aspect); }
+            state.cropBox = { x: Math.round((state.width - w) / 2), y: Math.round((state.height - h) / 2), w, h };
+            renderCanvas();
+        }
 
-                const txs = matches.map(id => {
-                    update(ref(db, 'user_devices/'+id), { ['last_time_'+CURRENT_PANEL_KEY]: now });
-                    return runTransaction(ref(db, 'user_devices/'+id+'/credits'), current => (current || 0) + 1);
+        function drawCropOverlay() {
+            const cb = state.cropBox; ctx.save();
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.68)';
+            ctx.fillRect(0, 0, state.width, cb.y);
+            ctx.fillRect(0, cb.y + cb.h, state.width, state.height - (cb.y + cb.h));
+            ctx.fillRect(0, cb.y, cb.x, cb.h);
+            ctx.fillRect(cb.x + cb.w, cb.y, state.width - (cb.x + cb.w), cb.h);
+            ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = Math.max(2, 3 / state.zoom); ctx.strokeRect(cb.x, cb.y, cb.w, cb.h);
+            ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1 / state.zoom;
+            ctx.beginPath();
+            ctx.moveTo(cb.x + cb.w / 3, cb.y); ctx.lineTo(cb.x + cb.w / 3, cb.y + cb.h);
+            ctx.moveTo(cb.x + (cb.w * 2) / 3, cb.y); ctx.lineTo(cb.x + (cb.w * 2) / 3, cb.y + cb.h);
+            ctx.moveTo(cb.x, cb.y + cb.h / 3); ctx.lineTo(cb.x + cb.w, cb.y + cb.h / 3);
+            ctx.moveTo(cb.x, cb.y + (cb.h * 2) / 3); ctx.lineTo(cb.x + cb.w, cb.y + (cb.h * 2) / 3);
+            ctx.stroke(); ctx.restore();
+        }
+
+        function applyCrop() {
+            if (!state.cropBox) return;
+            const cb = state.cropBox;
+            state.layers.forEach(l => { l.x -= cb.x; l.y -= cb.y; });
+            state.cropBox = null; initCanvasSize(cb.w, cb.h); switchToolTab('tools');
+            saveHistoryState('Cropped Canvas'); showToast(`Cropped to ${cb.w}×${cb.h}px`, 'success');
+        }
+
+        function transformSelectedLayer(action) {
+            const sel = getSelectedLayer();
+            if (!sel) { showToast('Select a layer first!', 'warning'); return; }
+            if (action === 'flipH') sel.flipX = (sel.flipX || 1) * -1;
+            else if (action === 'flipV') sel.flipY = (sel.flipY || 1) * -1;
+            else if (action === 'rotate90') sel.rotation = (sel.rotation + 90) % 360;
+            else if (action === 'center') { sel.x = state.width / 2; sel.y = state.height / 2; }
+            renderCanvas(); saveHistoryState(`Transform: ${action}`);
+        }
+
+        // ================= DYNAMIC TOOL DRAWER =================
+        function switchToolTab(tab) {
+            state.activeTab = tab;
+            if (tab !== 'crop') state.cropBox = null;
+            if (tab === 'crop' && !state.cropBox) initCropBox();
+            if (tab !== 'magic' && state.specialMode) cancelSpecialMode();
+            document.querySelectorAll('.tool-nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tab) btn.classList.add('bg-purple-600/25', 'text-white', 'border', 'border-purple-500/40');
+                else btn.classList.remove('bg-purple-600/25', 'text-white', 'border', 'border-purple-500/40');
+            });
+            renderToolDrawer(); renderCanvas();
+        }
+
+        function toggleMobileDrawerHeight() {
+            const d = document.getElementById('toolDrawer'), icon = document.getElementById('drawerExpandIcon');
+            if (d.classList.contains('h-56')) { d.classList.remove('h-56'); d.classList.add('h-80'); icon.className = 'fa-solid fa-chevron-down'; }
+            else { d.classList.remove('h-80'); d.classList.add('h-56'); icon.className = 'fa-solid fa-chevron-up'; }
+        }
+
+        function renderToolDrawer() {
+            const titleEl = document.getElementById('drawerTitle');
+            const contentEl = document.getElementById('drawerContent');
+            const sel = getSelectedLayer();
+
+            if (state.activeTab === 'tools') {
+                titleEl.textContent = 'Canvas & Object Controls';
+                contentEl.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="triggerImageUpload(true)" class="glass-card p-3 rounded-xl text-xs font-medium flex flex-col items-center gap-1.5 text-emerald-300">
+                            <i class="fa-solid fa-image text-base"></i> Add Media Layer
+                        </button>
+                        <button onclick="addTextLayer('NEW TEXT')" class="glass-card p-3 rounded-xl text-xs font-medium flex flex-col items-center gap-1.5 text-amber-300">
+                            <i class="fa-solid fa-font text-base"></i> Add Text
+                        </button>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] uppercase tracking-wider text-slate-400 mb-2">Canvas Background</label>
+                        <div class="flex items-center gap-2">
+                            <button onclick="setCanvasBg('transparent')" class="px-2.5 py-1.5 rounded-lg text-xs border ${state.bgColor === 'transparent' ? 'border-purple-500 bg-purple-500/20' : 'border-white/10 bg-slate-800'}">Transparent</button>
+                            <button onclick="setCanvasBg('#ffffff')" class="w-7 h-7 rounded-lg bg-white border border-white/20"></button>
+                            <button onclick="setCanvasBg('#020617')" class="w-7 h-7 rounded-lg bg-slate-950 border border-white/20"></button>
+                            <input type="color" value="${state.bgColor !== 'transparent' ? state.bgColor : '#6366f1'}" onchange="setCanvasBg(this.value)" class="w-8 h-7 rounded bg-transparent cursor-pointer">
+                        </div>
+                    </div>
+                    ${sel ? `
+                    <div class="pt-3 border-t border-white/10 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-purple-300 truncate max-w-[160px]">${sel.name}</span>
+                            <div class="flex gap-1">
+                                <button onclick="duplicateLayer('${sel.id}')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-cyan-300"><i class="fa-solid fa-copy"></i></button>
+                                <button onclick="deleteLayer('${sel.id}')" class="p-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/40 text-xs text-red-300"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1.5">
+                            <button onclick="transformSelectedLayer('flipH')" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs"><i class="fa-solid fa-arrows-left-right"></i></button>
+                            <button onclick="transformSelectedLayer('flipV')" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs"><i class="fa-solid fa-arrows-up-down"></i></button>
+                            <button onclick="transformSelectedLayer('rotate90')" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs"><i class="fa-solid fa-rotate-right"></i></button>
+                            <button onclick="transformSelectedLayer('center')" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs"><i class="fa-solid fa-crosshairs"></i></button>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1"><span class="text-slate-400">Opacity</span><span>${Math.round(sel.opacity * 100)}%</span></div>
+                            <input type="range" min="5" max="100" value="${Math.round(sel.opacity * 100)}" oninput="updateLayerProp('opacity', this.value / 100)" class="w-full">
+                        </div>
+                    </div>` : `<p class="text-xs text-slate-500 italic">Tip: Tap any object on the canvas to move, resize, or rotate it.</p>`}
+                `;
+            } else if (state.activeTab === 'sizes') {
+                titleEl.textContent = 'Size Presets & Fit/Stretch';
+                const presets = getAllPresets();
+                contentEl.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] uppercase tracking-wider text-sky-300 font-semibold">Saved & Standard Sizes</span>
+                        <button onclick="openPresetModal()" class="text-[11px] text-amber-300 font-semibold hover:underline">+ New Size</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        ${presets.map(p => `
+                            <div class="preset-chip">
+                                <button onclick='applyPresetToStudio(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="w-full p-2.5 rounded-xl text-left border ${p.id === state.activePresetId ? 'border-purple-500 bg-purple-500/20 text-white' : 'border-white/10 bg-slate-900/70 text-slate-200 hover:border-purple-400/50'}">
+                                    <div class="text-xs font-semibold truncate">${p.name}</div>
+                                    <div class="text-[10px] text-slate-400 font-mono">${p.w}×${p.h} px</div>
+                                </button>
+                                ${p.custom ? `<button onclick="deleteCustomPreset('${p.id}')" class="preset-del-btn">×</button>` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="pt-3 border-t border-white/10 space-y-2.5">
+                        <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Custom Canvas Size (px)</span>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="studioWIn" value="${state.width}" min="20" max="8000" class="w-full bg-slate-900 border border-white/10 rounded-lg px-2 py-1.5 text-xs font-mono text-white text-center">
+                            <span class="text-slate-500">×</span>
+                            <input type="number" id="studioHIn" value="${state.height}" min="20" max="8000" class="w-full bg-slate-900 border border-white/10 rounded-lg px-2 py-1.5 text-xs font-mono text-white text-center">
+                            <button onclick="applyCustomStudioSize()" class="px-3 py-1.5 rounded-lg bg-purple-600 text-xs font-semibold text-white">Apply</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button onclick="fitSelectedLayerToCanvas()" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-semibold text-emerald-300">Fit (No Crop)</button>
+                            <button onclick="stretchSelectedLayerToCanvas()" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-semibold text-amber-300">Stretch to Box</button>
+                        </div>
+                    </div>
+                `;
+            } else if (state.activeTab === 'magic') {
+                titleEl.textContent = 'Magic AI & Object Removal';
+                contentEl.innerHTML = `
+                    <div class="glass-card p-3.5 rounded-xl space-y-3 border-purple-500/30">
+                        <div class="text-xs font-bold text-white"><i class="fa-solid fa-scissors text-purple-300 mr-1.5"></i>AI Background Remover</div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="autoRemoveBackground()" class="py-2 px-2.5 rounded-xl bg-gradient-to-r from-neonPurple to-neonIndigo text-xs font-semibold text-white">Auto Remove</button>
+                            <button onclick="startPickBgColorMode()" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-medium text-purple-200">Pick Color</button>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1"><span class="text-slate-400">Tolerance</span><span class="text-purple-300">${state.bgTolerance}%</span></div>
+                            <input type="range" min="5" max="90" value="${state.bgTolerance}" oninput="state.bgTolerance = Number(this.value); this.previousElementSibling.lastElementChild.textContent = this.value + '%'" class="w-full">
+                        </div>
+                    </div>
+                    <div class="glass-card p-3.5 rounded-xl space-y-3 border-emerald-500/30">
+                        <div class="text-xs font-bold text-white"><i class="fa-solid fa-eraser text-emerald-300 mr-1.5"></i>Draw to Remove Object</div>
+                        <div>
+                            <div class="flex justify-between text-[11px] mb-1"><span class="text-slate-400">Mask Size</span><span>${state.brushSize}px</span></div>
+                            <input type="range" min="8" max="100" value="${state.brushSize}" oninput="state.brushSize = Number(this.value); this.previousElementSibling.lastElementChild.textContent = this.value + 'px'" class="w-full">
+                        </div>
+                        ${state.specialMode === 'inpaint-mask' ? `
+                            <div class="flex gap-2">
+                                <button onclick="executeMagicObjectRemoval()" class="flex-1 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">Erase Object Now</button>
+                                <button onclick="cancelSpecialMode()" class="px-3 py-2 rounded-xl bg-slate-800 text-xs text-slate-300">Cancel</button>
+                            </div>` : `
+                            <button onclick="startInpaintMode()" class="w-full py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold">Start Brushing Object</button>`}
+                    </div>
+                `;
+            } else if (state.activeTab === 'draw') {
+                titleEl.textContent = 'Freehand Draw & Eraser';
+                contentEl.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="state.brushMode = 'draw'; renderToolDrawer();" class="py-2.5 rounded-xl text-xs font-semibold border ${state.brushMode === 'draw' ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200' : 'border-white/10 bg-slate-800 text-slate-400'}">Paint Brush</button>
+                        <button onclick="state.brushMode = 'erase'; renderToolDrawer();" class="py-2.5 rounded-xl text-xs font-semibold border ${state.brushMode === 'erase' ? 'border-pink-400 bg-pink-500/20 text-pink-200' : 'border-white/10 bg-slate-800 text-slate-400'}">Image Eraser</button>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs mb-1"><span class="text-slate-400">Size</span><span class="font-mono text-purple-300">${state.brushSize}px</span></div>
+                        <input type="range" min="2" max="140" value="${state.brushSize}" oninput="state.brushSize = Number(this.value); this.previousElementSibling.lastElementChild.textContent = this.value + 'px'" class="w-full">
+                    </div>
+                    ${state.brushMode === 'draw' ? `
+                    <div class="flex flex-wrap gap-2 items-center">
+                        ${['#ffffff', '#020617', '#ef4444', '#f59e0b', '#10b981', '#06b6d4', '#a855f7', '#ec4899'].map(c => `<button onclick="state.brushColor = '${c}'; renderToolDrawer();" class="w-7 h-7 rounded-full border-2 ${state.brushColor === c ? 'border-white scale-110' : 'border-transparent'}" style="background:${c}"></button>`).join('')}
+                        <input type="color" value="${state.brushColor}" onchange="state.brushColor = this.value" class="w-8 h-8 rounded-full bg-transparent cursor-pointer">
+                    </div>
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/70 border border-white/5">
+                        <span class="text-xs text-slate-300"><i class="fa-solid fa-bolt text-amber-400 mr-1.5"></i>Neon Glow</span>
+                        <input type="checkbox" ${state.brushGlow ? 'checked' : ''} onchange="state.brushGlow = this.checked" class="w-4 h-4 accent-purple-500">
+                    </div>` : `<div class="p-3 rounded-xl bg-pink-500/10 border border-pink-500/30 text-xs text-pink-200">Drag directly over your photo layer to erase parts to transparency.</div>`}
+                `;
+            } else if (state.activeTab === 'text') {
+                titleEl.textContent = 'Multi-Color & Custom Font Text';
+                const tLayer = sel && sel.type === 'text' ? sel : null;
+                contentEl.innerHTML = `
+                    <button onclick="addTextLayer('CREATIVE TEXT')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-xs">+ Add New Text Layer</button>
+                    ${tLayer ? `
+                    <div class="space-y-3 pt-2 border-t border-white/10">
+                        <textarea rows="2" oninput="updateTextProp('text', this.value)" class="w-full bg-slate-900 border border-white/15 rounded-xl p-2 text-xs text-white">${tLayer.text}</textarea>
+                        <div class="grid grid-cols-2 gap-2">
+                            <select onchange="updateTextProp('fontFamily', this.value)" class="bg-slate-900 border border-white/15 rounded-xl px-2 py-1.5 text-xs text-white">
+                                ${FONT_LIST.map(f => `<option value="${f}" ${tLayer.fontFamily === f ? 'selected' : ''}>${f}</option>`).join('')}
+                            </select>
+                            <input type="range" min="16" max="220" value="${tLayer.fontSize}" oninput="updateTextProp('fontSize', Number(this.value))" class="w-full mt-2">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="updateTextProp('colorMode', 'solid'); renderToolDrawer();" class="px-2.5 py-1.5 rounded-lg text-xs border ${tLayer.colorMode === 'solid' ? 'border-purple-500 bg-purple-500/20' : 'border-white/10 bg-slate-800'}">Solid</button>
+                            <button onclick="updateTextProp('colorMode', 'gradient'); renderToolDrawer();" class="px-2.5 py-1.5 rounded-lg text-xs border ${tLayer.colorMode === 'gradient' ? 'border-purple-500 bg-purple-500/20' : 'border-white/10 bg-slate-800'}">Gradient</button>
+                            <input type="color" value="${tLayer.color1}" onchange="updateTextProp('color1', this.value)" class="w-8 h-7 bg-transparent cursor-pointer">
+                            ${tLayer.colorMode === 'gradient' ? `<input type="color" value="${tLayer.color2}" onchange="updateTextProp('color2', this.value)" class="w-8 h-7 bg-transparent cursor-pointer">` : ''}
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="updateTextProp('fontWeight', '${tLayer.fontWeight === 'bold' ? 'normal' : 'bold'}'); renderToolDrawer();" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${tLayer.fontWeight === 'bold' ? 'bg-purple-600' : 'bg-slate-800'}">B</button>
+                            <button onclick="updateTextProp('fontStyle', '${tLayer.fontStyle === 'italic' ? 'normal' : 'italic'}'); renderToolDrawer();" class="flex-1 py-1.5 rounded-lg text-xs italic ${tLayer.fontStyle === 'italic' ? 'bg-purple-600' : 'bg-slate-800'}">I</button>
+                            <button onclick="updateTextProp('underline', ${!tLayer.underline}); renderToolDrawer();" class="flex-1 py-1.5 rounded-lg text-xs underline ${tLayer.underline ? 'bg-purple-600' : 'bg-slate-800'}">U</button>
+                            <button onclick="updateTextProp('bgPillColor', '${tLayer.bgPillColor === 'transparent' ? 'rgba(2,6,23,0.75)' : 'transparent'}'); renderToolDrawer();" class="px-2.5 py-1.5 rounded-lg text-xs ${tLayer.bgPillColor !== 'transparent' ? 'bg-purple-600' : 'bg-slate-800'}">Pill BG</button>
+                        </div>
+                    </div>` : `<p class="text-xs text-slate-400">Select or add a text layer to customize fonts & gradient colors.</p>`}
+                `;
+            } else if (state.activeTab === 'stickers') {
+                titleEl.textContent = 'Emojis, Badges & Neon Shapes';
+                contentEl.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-6 gap-1.5">${STICKER_CATEGORIES['Expressions'].map(em => `<button onclick="addStickerLayer('${em}', false)" class="h-10 rounded-xl bg-slate-800/70 hover:bg-purple-600/30 text-xl">${em}</button>`).join('')}</div>
+                        <div class="grid grid-cols-2 gap-1.5">${STICKER_CATEGORIES['Badges & Tags'].map(tag => `<button onclick="addStickerLayer('${tag}', false)" class="py-2 rounded-xl bg-gradient-to-r from-purple-600/40 to-pink-600/40 border border-white/15 text-xs font-bold">${tag}</button>`).join('')}</div>
+                        <div class="grid grid-cols-3 gap-2">${STICKER_CATEGORIES['Neon Shapes'].map(sh => `<button onclick="addStickerLayer('${sh}', true)" class="py-2 rounded-xl bg-slate-800 border border-amber-400/30 text-xs text-amber-300 capitalize">${sh}</button>`).join('')}</div>
+                    </div>
+                `;
+            } else if (state.activeTab === 'adjust') {
+                titleEl.textContent = 'Filters & Color Grading';
+                const imgL = getTargetImageLayer(), f = imgL ? imgL.filters : createDefaultFilters();
+                contentEl.innerHTML = `
+                    <div class="grid grid-cols-2 gap-1.5">${FILTER_PRESETS.map(p => `<button onclick='applyFilterPreset(${JSON.stringify(p)})' class="py-2 px-2.5 rounded-xl glass-card text-left text-xs font-medium">${p.name}</button>`).join('')}</div>
+                    <div class="space-y-3 pt-3 border-t border-white/10">
+                        ${[['Brightness','brightness',30,200,'%'],['Contrast','contrast',30,200,'%'],['Saturation','saturate',0,220,'%'],['Hue','hue',-180,180,'°'],['Sepia','sepia',0,100,'%'],['Vignette','vignette',0,90,'%'],['Blur','blur',0,12,'px']].map(([lbl,k,min,max,u]) => `
+                            <div>
+                                <div class="flex justify-between text-[11px] mb-1"><span class="text-slate-400">${lbl}</span><span class="font-mono text-cyan-300">${f[k]}${u}</span></div>
+                                <input type="range" min="${min}" max="${max}" step="${k === 'blur' ? '0.5' : '1'}" value="${f[k]}" oninput="updateImageFilter('${k}', Number(this.value), '${u}', this)" class="w-full">
+                            </div>`).join('')}
+                    </div>
+                `;
+            } else if (state.activeTab === 'crop') {
+                titleEl.textContent = 'Crop & Aspect Ratio';
+                contentEl.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="initCropBox(null)" class="glass-card py-2.5 rounded-xl text-xs font-semibold">Freeform</button>
+                        <button onclick="initCropBox(1)" class="glass-card py-2.5 rounded-xl text-xs font-semibold">1:1 Square</button>
+                        <button onclick="initCropBox(16/9)" class="glass-card py-2.5 rounded-xl text-xs font-semibold">16:9 Wide</button>
+                        <button onclick="initCropBox(9/16)" class="glass-card py-2.5 rounded-xl text-xs font-semibold">9:16 Story</button>
+                    </div>
+                    <button onclick="applyCrop()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-xs">Apply Crop</button>
+                `;
+            } else if (state.activeTab === 'layers') {
+                titleEl.textContent = 'Layer Stack';
+                contentEl.innerHTML = `<div id="mobileLayersContainer" class="space-y-2"></div>`;
+                updateLayersUI();
+            }
+        }
+
+        function applyCustomStudioSize() {
+            const w = Math.max(20, Math.min(8000, Number(document.getElementById('studioWIn').value) || 1000));
+            const h = Math.max(20, Math.min(8000, Number(document.getElementById('studioHIn').value) || 1000));
+            state.activePresetId = 'custom';
+            initCanvasSize(w, h); saveHistoryState(`Resized to ${w}×${h}`);
+            showToast(`Canvas resized to ${w}×${h}px`, 'success');
+        }
+
+        function setCanvasBg(color) { state.bgColor = color; renderCanvas(); renderToolDrawer(); saveHistoryState('Changed Background'); }
+        function updateLayerProp(prop, val) { const sel = getSelectedLayer(); if (!sel) return; sel[prop] = val; renderCanvas(); }
+        function updateTextProp(prop, val) { const sel = getSelectedLayer(); if (!sel || sel.type !== 'text') return; sel[prop] = val; if (prop === 'text') sel.name = 'Text: ' + val.slice(0, 12); renderCanvas(); updateLayersUI(); }
+        function updateImageFilter(key, val, unit, el) { const imgL = getTargetImageLayer(); if (!imgL) return; imgL.filters[key] = val; if (el && el.previousElementSibling) el.previousElementSibling.lastElementChild.textContent = val + unit; renderCanvas(); }
+        function applyFilterPreset(p) { const imgL = getTargetImageLayer(); if (!imgL) return; imgL.filters = { ...p }; delete imgL.filters.name; renderCanvas(); renderToolDrawer(); saveHistoryState(`Filter: ${p.name}`); }
+
+        function updateLayersUI() {
+            const badge = document.getElementById('layerCountBadge'); if (badge) badge.textContent = state.layers.length;
+            const targets = [document.getElementById('desktopLayersList'), document.getElementById('mobileLayersContainer')].filter(Boolean);
+            const rev = [...state.layers].reverse();
+            const html = rev.length === 0 ? `<div class="text-center py-6 text-xs text-slate-500">No layers yet.</div>` : rev.map((l, ri) => {
+                const idx = state.layers.length - 1 - ri, isSel = l.id === state.selectedLayerId;
+                return `
+                    <div onclick="selectLayer('${l.id}')" class="p-2.5 rounded-xl border ${isSel ? 'border-purple-500 bg-purple-500/20' : 'border-white/5 bg-slate-900/70'} cursor-pointer space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-medium truncate ${l.visible ? 'text-white' : 'text-slate-500 line-through'}">${l.name}</span>
+                            <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                                <button onclick="moveLayer(${idx}, 1)" class="w-6 h-6 rounded hover:bg-white/10 text-[10px]"><i class="fa-solid fa-arrow-up"></i></button>
+                                <button onclick="moveLayer(${idx}, -1)" class="w-6 h-6 rounded hover:bg-white/10 text-[10px]"><i class="fa-solid fa-arrow-down"></i></button>
+                                <button onclick="toggleLayerVis('${l.id}')" class="w-6 h-6 rounded hover:bg-white/10 text-[10px] ${l.visible ? 'text-emerald-400' : 'text-slate-500'}"><i class="fa-solid ${l.visible ? 'fa-eye' : 'fa-eye-slash'}"></i></button>
+                                <button onclick="deleteLayer('${l.id}')" class="w-6 h-6 rounded hover:bg-red-500/20 text-[10px] text-red-400"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                        ${isSel ? `
+                        <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/10" onclick="event.stopPropagation()">
+                            <select onchange="updateLayerProp('blendMode', this.value)" class="bg-slate-950 border border-white/10 rounded px-1.5 py-0.5 text-[10px] text-slate-300">
+                                ${['source-over','multiply','screen','overlay','darken','lighten'].map(m => `<option value="${m}" ${l.blendMode === m ? 'selected' : ''}>${m}</option>`).join('')}
+                            </select>
+                            <button onclick="toggleLayerLock('${l.id}')" class="text-[10px] px-2 py-0.5 rounded ${l.locked ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-400'}">${l.locked ? 'Locked' : 'Lock'}</button>
+                        </div>` : ''}
+                    </div>`;
+            }).join('');
+            targets.forEach(el => el.innerHTML = html);
+        }
+
+        function moveLayer(idx, dir) { const t = idx + dir; if (t < 0 || t >= state.layers.length) return; [state.layers[idx], state.layers[t]] = [state.layers[t], state.layers[idx]]; renderCanvas(); updateLayersUI(); saveHistoryState('Reordered Layers'); }
+        function toggleLayerVis(id) { const l = state.layers.find(x => x.id === id); if (l) { l.visible = !l.visible; renderCanvas(); updateLayersUI(); } }
+        function toggleLayerLock(id) { const l = state.layers.find(x => x.id === id); if (l) { l.locked = !l.locked; updateLayersUI(); } }
+        function duplicateLayer(id) { const o = state.layers.find(x => x.id === id); if (!o) return; const c = cloneLayerObject(o); c.id = createLayerId(); c.name = o.name + ' Copy'; c.x += 30; c.y += 30; state.layers.push(c); selectLayer(c.id); saveHistoryState('Duplicated Layer'); }
+        function deleteLayer(id) { state.layers = state.layers.filter(l => l.id !== id); if (state.selectedLayerId === id) state.selectedLayerId = state.layers.length ? state.layers[state.layers.length - 1].id : null; renderCanvas(); updateLayersUI(); renderToolDrawer(); saveHistoryState('Deleted Layer'); }
+
+        // ================= HISTORY =================
+        function cloneLayerObject(l) {
+            const copy = JSON.parse(JSON.stringify({ ...l, canvas: undefined, maskCanvas: undefined, videoElement: undefined }));
+            if (l.canvas && l.canvas.tagName === 'CANVAS') {
+                const c = document.createElement('canvas'); c.width = l.canvas.width; c.height = l.canvas.height;
+                c.getContext('2d').drawImage(l.canvas, 0, 0); copy.canvas = c;
+            }
+            return copy;
+        }
+        function saveHistoryState(label) {
+            if (state.historyIndex < state.history.length - 1) state.history = state.history.slice(0, state.historyIndex + 1);
+            state.history.push({ label, width: state.width, height: state.height, bgColor: state.bgColor, selectedLayerId: state.selectedLayerId, layers: state.layers.map(cloneLayerObject) });
+            if (state.history.length > 25) state.history.shift();
+            state.historyIndex = state.history.length - 1; updateHistoryUI();
+        }
+        function restoreHistorySnapshot(snap) {
+            state.width = snap.width; state.height = snap.height; canvas.width = snap.width; canvas.height = snap.height;
+            state.bgColor = snap.bgColor; state.selectedLayerId = snap.selectedLayerId; state.layers = snap.layers.map(cloneLayerObject);
+            applyCanvasZoom(); renderCanvas(); updateLayersUI(); renderToolDrawer(); updateHistoryUI();
+        }
+        function undo() { if (state.historyIndex <= 0) return; state.historyIndex--; restoreHistorySnapshot(state.history[state.historyIndex]); }
+        function redo() { if (state.historyIndex >= state.history.length - 1) return; state.historyIndex++; restoreHistorySnapshot(state.history[state.historyIndex]); }
+        function updateHistoryUI() {
+            document.getElementById('undoBtn').disabled = state.historyIndex <= 0;
+            document.getElementById('redoBtn').disabled = state.historyIndex >= state.history.length - 1;
+            const l = document.getElementById('historyCountLabel'); if (l) l.textContent = `${state.historyIndex + 1}/${state.history.length}`;
+            const list = document.getElementById('historyList');
+            if (list) list.innerHTML = state.history.map((item, idx) => `<div onclick="state.historyIndex = ${idx}; restoreHistorySnapshot(state.history[${idx}]);" class="px-2 py-1 rounded cursor-pointer truncate ${idx === state.historyIndex ? 'bg-purple-600/30 text-purple-200 font-medium' : 'text-slate-400 hover:bg-white/5'}">${idx + 1}. ${item.label}</div>`).reverse().join('');
+        }
+
+        // ================= MULTI-PROJECT MANAGER =================
+        function openProjectModal() { saveCurrentProjectToStorage(false); renderSavedProjectsGrid(); document.getElementById('projectModal').classList.remove('hidden'); }
+        function closeProjectModal() { document.getElementById('projectModal').classList.add('hidden'); }
+        function createNewProject(name, w, h) {
+            saveCurrentProjectToStorage(false);
+            state.projectId = 'proj_' + Date.now(); state.projectName = name; state.layers = []; state.selectedLayerId = null;
+            state.bgColor = 'transparent'; state.history = []; state.historyIndex = -1;
+            document.getElementById('currentProjectName').textContent = name;
+            document.getElementById('emptyCanvasHint').classList.remove('hidden');
+            initCanvasSize(w, h); updateLayersUI(); renderToolDrawer(); saveHistoryState('Created Project'); closeProjectModal();
+        }
+        function createCustomProject() {
+            createNewProject(document.getElementById('customProjName').value.trim() || 'Custom', Number(document.getElementById('customProjW').value) || 1000, Number(document.getElementById('customProjH').value) || 1000);
+        }
+        function saveCurrentProjectToStorage(notify = true) {
+            try {
+                renderCanvas(true);
+                const tc = document.createElement('canvas'), sc = Math.min(240 / state.width, 160 / state.height);
+                tc.width = Math.round(state.width * sc); tc.height = Math.round(state.height * sc);
+                tc.getContext('2d').drawImage(canvas, 0, 0, tc.width, tc.height);
+                renderCanvas(false);
+                const data = {
+                    id: state.projectId, name: state.projectName, width: state.width, height: state.height, bgColor: state.bgColor,
+                    updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    thumbnail: tc.toDataURL('image/webp', 0.7),
+                    layers: state.layers.map(l => ({ ...l, canvasData: l.canvas && l.canvas.tagName === 'CANVAS' ? l.canvas.toDataURL('image/png') : null, canvas: undefined, maskCanvas: undefined, videoElement: undefined }))
+                };
+                let projects = JSON.parse(localStorage.getItem(PROJECTS_STORAGE_KEY) || '[]');
+                const idx = projects.findIndex(p => p.id === state.projectId);
+                if (idx >= 0) projects[idx] = data; else projects.unshift(data);
+                localStorage.setItem(PROJECTS_STORAGE_KEY, JSON.stringify(projects.slice(0, 8)));
+                if (notify) { renderSavedProjectsGrid(); showToast('Project saved!', 'success'); }
+            } catch (e) { if (notify) showToast('Storage full!', 'warning'); }
+        }
+        function renderSavedProjectsGrid() {
+            const grid = document.getElementById('savedProjectsGrid');
+            const projects = JSON.parse(localStorage.getItem(PROJECTS_STORAGE_KEY) || '[]');
+            if (!projects.length) { grid.innerHTML = `<div class="col-span-full text-xs text-slate-500 py-4 text-center">No saved projects yet.</div>`; return; }
+            grid.innerHTML = projects.map(p => `
+                <div class="glass-card rounded-xl overflow-hidden flex flex-col border ${p.id === state.projectId ? 'border-purple-500' : 'border-white/10'}">
+                    <div onclick="loadProjectById('${p.id}')" class="h-24 checkerboard cursor-pointer flex items-center justify-center"><img src="${p.thumbnail}" class="max-h-full max-w-full object-contain"></div>
+                    <div class="p-2 flex items-center justify-between bg-slate-900/90">
+                        <div onclick="loadProjectById('${p.id}')" class="cursor-pointer min-w-0 flex-1"><div class="text-xs font-semibold truncate">${p.name}</div><div class="text-[10px] text-slate-400">${p.width}×${p.height}</div></div>
+                        <button onclick="deleteSavedProject('${p.id}')" class="p-1.5 text-red-400 text-xs"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>`).join('');
+        }
+        function loadProjectById(id) {
+            const proj = JSON.parse(localStorage.getItem(PROJECTS_STORAGE_KEY) || '[]').find(p => p.id === id);
+            if (!proj) return;
+            state.projectId = proj.id; state.projectName = proj.name; state.bgColor = proj.bgColor || 'transparent';
+            document.getElementById('currentProjectName').textContent = proj.name;
+            initCanvasSize(proj.width, proj.height);
+            Promise.all(proj.layers.map(ld => new Promise(res => {
+                if (!ld.canvasData) return res(ld);
+                const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0); ld.canvas = c; delete ld.canvasData; res(ld); };
+                img.src = ld.canvasData;
+            }))).then(layers => {
+                state.layers = layers; state.selectedLayerId = layers.length ? layers[layers.length - 1].id : null;
+                if (layers.length) dismissEmptyHint();
+                state.history = []; state.historyIndex = -1; saveHistoryState(`Loaded ${proj.name}`);
+                updateLayersUI(); renderToolDrawer(); renderCanvas(); closeProjectModal();
+            });
+        }
+        function deleteSavedProject(id) {
+            const projects = JSON.parse(localStorage.getItem(PROJECTS_STORAGE_KEY) || '[]').filter(p => p.id !== id);
+            localStorage.setItem(PROJECTS_STORAGE_KEY, JSON.stringify(projects)); renderSavedProjectsGrid();
+        }
+
+        // ================= STUDIO EXPORT MODAL =================
+        function openExportModal() { document.getElementById('exportFileName').value = state.projectName.toLowerCase().replace(/\s+/g, '-'); updateExportPreviewInfo(); document.getElementById('exportModal').classList.remove('hidden'); }
+        function closeExportModal() { document.getElementById('exportModal').classList.add('hidden'); }
+        function setExportFormat(fmt) {
+            state.exportFormat = fmt;
+            ['png', 'jpeg', 'webp'].forEach(f => { document.getElementById('fmt-' + f).className = f === fmt ? 'export-fmt-btn py-2.5 rounded-xl border border-purple-500 bg-purple-500/20 text-xs font-semibold text-white' : 'export-fmt-btn py-2.5 rounded-xl border border-white/10 bg-slate-800/60 text-xs font-semibold text-slate-300'; });
+            document.getElementById('exportQualityRow').style.display = fmt === 'png' ? 'none' : 'block';
+        }
+        function setExportScale(sc) {
+            state.exportScale = sc;
+            [1, 2].forEach(s => { document.getElementById('scale-' + s).className = s === sc ? 'export-scale-btn py-2 rounded-xl border border-purple-500 bg-purple-500/20 text-xs font-semibold text-white' : 'export-scale-btn py-2 rounded-xl border border-white/10 bg-slate-800/60 text-xs font-semibold text-slate-300'; });
+            updateExportPreviewInfo();
+        }
+        function updateExportPreviewInfo() {
+            document.getElementById('exportQualityVal').textContent = document.getElementById('exportQualitySlider').value + '%';
+            document.getElementById('exportDimInfo').textContent = `${state.width * state.exportScale} × ${state.height * state.exportScale} px`;
+        }
+        function downloadFinalImage() {
+            renderCanvas(true);
+            const ec = document.createElement('canvas'); ec.width = state.width * state.exportScale; ec.height = state.height * state.exportScale;
+            const eCtx = ec.getContext('2d');
+            if (state.exportFormat === 'jpeg' && state.bgColor === 'transparent') { eCtx.fillStyle = '#ffffff'; eCtx.fillRect(0, 0, ec.width, ec.height); }
+            eCtx.drawImage(canvas, 0, 0, ec.width, ec.height);
+            renderCanvas(false);
+            const fileName = (document.getElementById('exportFileName').value.trim() || 'luminafit-design') + '.' + (state.exportFormat === 'jpeg' ? 'jpg' : state.exportFormat);
+            const a = document.createElement('a'); a.download = fileName;
+            a.href = ec.toDataURL(`image/${state.exportFormat}`, Number(document.getElementById('exportQualitySlider').value) / 100);
+            a.click(); closeExportModal(); showToast(`Downloaded ${fileName}!`, 'success');
+        }
+
+        // ================= BATCH RESIZER (PIXELFIT ENGINE) =================
+        function renderBatchPresetsList() {
+            const list = document.getElementById('batchPresetsList');
+            const presets = getAllPresets();
+            list.innerHTML = presets.map(p => `
+                <div class="preset-chip">
+                    <button onclick="selectBatchPreset('${p.id}', ${p.w}, ${p.h})" class="px-3 py-2 rounded-xl border ${p.id === batchState.activePresetId ? 'border-purple-500 bg-purple-500/20 text-white' : 'border-white/10 bg-slate-800/80 text-slate-300'} text-center min-w-[92px]">
+                        <div class="text-[11px] font-bold whitespace-nowrap">${p.name}</div>
+                        <div class="text-[10px] text-slate-400 font-mono">${p.w}×${p.h}</div>
+                    </button>
+                    ${p.custom ? `<button onclick="deleteCustomPreset('${p.id}')" class="preset-del-btn">×</button>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function selectBatchPreset(id, w, h) {
+            batchState.activePresetId = id; batchState.targetW = w; batchState.targetH = h;
+            document.getElementById('batchWidthInput').value = w;
+            document.getElementById('batchHeightInput').value = h;
+            renderBatchPresetsList(); refreshBatchPreviews();
+        }
+
+        function setupBatchEvents() {
+            document.getElementById('batchFileInput').addEventListener('change', (e) => {
+                const files = Array.from(e.target.files || []).filter(f => f.type.startsWith('image/'));
+                if (!files.length) return;
+                let done = 0;
+                files.forEach(file => {
+                    const r = new FileReader();
+                    r.onload = (ev) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            batchState.items.push({ id: 'b_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: file.name.replace(/\.[^/.]+$/, '') || 'photo', img });
+                            if (++done === files.length) { refreshBatchPreviews(); showToast(`${files.length} photos added!`, 'success'); }
+                        };
+                        img.src = ev.target.result;
+                    };
+                    r.readAsDataURL(file);
                 });
-                await Promise.all(txs);
-                localStorage.setItem('cooldown_'+CURRENT_PANEL_KEY+'_'+ip, now + (snapConfig.val().cooldown_minutes * 60 * 1000));
-                updateUI("CREDIT SUCCESSFULLY ADD !", "1 points committed to user array profiles.", '<i class="fas fa-check-circle icon" style="color:#10b981;"></i>', "CREDIT SUCCESSFULLY ADD", "100%");
-            } catch(e) { console.error(e); }
-        });
-    <\/script>
-</body>
-</html>`;
+                e.target.value = '';
+            });
 
-        compiledEngineTemplateBody = compiledEngineTemplateBody.replace(/__PANEL_ID__/g, rawPanelIdStringKey);
-        document.getElementById('codeOutput').value = compiledEngineTemplateBody;
-        document.getElementById('outputContainer').style.display = 'block';
-    });
+            document.getElementById('batchWidthInput').addEventListener('input', (e) => {
+                const v = parseInt(e.target.value, 10); if (v >= 20 && v <= 8000) { batchState.targetW = v; batchState.activePresetId = 'custom'; renderBatchPresetsList(); refreshBatchPreviews(); }
+            });
+            document.getElementById('batchHeightInput').addEventListener('input', (e) => {
+                const v = parseInt(e.target.value, 10); if (v >= 20 && v <= 8000) { batchState.targetH = v; batchState.activePresetId = 'custom'; renderBatchPresetsList(); refreshBatchPreviews(); }
+            });
+            document.querySelectorAll('.batch-fit-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.batch-fit-btn').forEach(b => b.className = 'batch-fit-btn py-2 rounded-lg text-[10px] font-semibold border border-white/10 bg-slate-800 text-slate-300');
+                    btn.className = 'batch-fit-btn py-2 rounded-lg text-[10px] font-semibold border border-purple-500 bg-purple-500/20 text-white';
+                    batchState.fitMode = btn.dataset.bfit;
+                    document.getElementById('batchBgColorWrap').classList.toggle('hidden', batchState.fitMode !== 'contain-color');
+                    refreshBatchPreviews();
+                });
+            });
+            document.getElementById('batchBgColorPicker').addEventListener('input', (e) => {
+                batchState.bgColor = e.target.value; document.getElementById('batchBgHex').textContent = e.target.value; refreshBatchPreviews();
+            });
+            document.getElementById('batchFormatSelect').addEventListener('change', (e) => batchState.format = e.target.value);
+            document.getElementById('batchQualSlider').addEventListener('input', (e) => {
+                const q = parseInt(e.target.value, 10); batchState.quality = q / 100; document.getElementById('batchQualLabel').textContent = `${q}%`;
+            });
+        }
 
-    document.getElementById('copyBtn').addEventListener('click', () => {
-        const codeOut = document.getElementById('codeOutput'); codeOut.select();
-        navigator.clipboard.writeText(codeOut.value).then(() => {
-            document.getElementById('copyBtn').innerHTML = `<i class="fas fa-check"></i> Copied!`;
-            setTimeout(() => { document.getElementById('copyBtn').innerHTML = `<i class="fas fa-copy"></i> Copy Code`; }, 2000);
-        });
-    });
-</script>
+        function renderBatchCanvasForImage(img, tw, th) {
+            const c = document.createElement('canvas'); c.width = tw; c.height = th;
+            const bc = c.getContext('2d');
+            if (batchState.fitMode === 'stretch') {
+                bc.drawImage(img, 0, 0, tw, th);
+            } else if (batchState.fitMode === 'contain-blur') {
+                bc.save(); bc.filter = `blur(${Math.round(28 * (Math.max(tw, th) / 600))}px)`;
+                const ir = img.naturalWidth / img.naturalHeight, br = tw / th;
+                const bw = ir > br ? th * 1.16 * ir : tw * 1.16, bh = ir > br ? th * 1.16 : (tw * 1.16) / ir;
+                bc.drawImage(img, (tw - bw) / 2, (th - bh) / 2, bw, bh);
+                bc.filter = 'none'; bc.fillStyle = 'rgba(0,0,0,0.16)'; bc.fillRect(0, 0, tw, th); bc.restore();
+                const s = Math.min(tw / img.naturalWidth, th / img.naturalHeight);
+                bc.drawImage(img, (tw - img.naturalWidth * s) / 2, (th - img.naturalHeight * s) / 2, img.naturalWidth * s, img.naturalHeight * s);
+            } else {
+                bc.fillStyle = batchState.bgColor; bc.fillRect(0, 0, tw, th);
+                const s = Math.min(tw / img.naturalWidth, th / img.naturalHeight);
+                bc.drawImage(img, (tw - img.naturalWidth * s) / 2, (th - img.naturalHeight * s) / 2, img.naturalWidth * s, img.naturalHeight * s);
+            }
+            return c;
+        }
+
+        function refreshBatchPreviews() {
+            const count = batchState.items.length;
+            document.getElementById('batchEmptyState').classList.toggle('hidden', count > 0);
+            document.getElementById('batchGridSection').classList.toggle('hidden', count === 0);
+            document.getElementById('batchBulkActions').classList.toggle('hidden', count === 0);
+            if (!count) return;
+            const w = batchState.targetW, h = batchState.targetH;
+            document.getElementById('batchCountTitle').textContent = `${count} Photos • ${w}×${h} px (${batchState.fitMode})`;
+            document.getElementById('btnZipText').textContent = `Download All (${count} ZIP)`;
+            const grid = document.getElementById('batchGrid'); grid.innerHTML = '';
+            const sc = Math.min(1, 280 / Math.max(w, h)), pw = Math.max(20, Math.round(w * sc)), ph = Math.max(20, Math.round(h * sc));
+            batchState.items.forEach((item, idx) => {
+                const thumb = renderBatchCanvasForImage(item.img, pw, ph).toDataURL('image/jpeg', 0.8);
+                const card = document.createElement('div');
+                card.className = 'glass rounded-xl p-2 flex flex-col gap-1.5 relative border border-white/10';
+                card.innerHTML = `
+                    <div class="aspect-square rounded-lg bg-slate-950 flex items-center justify-center overflow-hidden border border-white/5">
+                        <img src="${thumb}" class="max-w-full max-h-full object-contain">
+                    </div>
+                    <div class="text-[11px] font-semibold truncate">${idx + 1}. ${item.name}</div>
+                    <div class="text-[10px] text-slate-400 font-mono">${w}×${h}</div>
+                    <button onclick="downloadSingleBatchItem('${item.id}')" class="w-full py-1 rounded-lg bg-slate-800 hover:bg-purple-600/30 text-[10px] font-semibold text-purple-200 border border-white/10">Download</button>
+                    <button onclick="removeBatchItem('${item.id}')" class="absolute top-2 right-2 w-5 h-5 rounded-full bg-black/80 text-red-400 text-xs font-bold flex items-center justify-center">×</button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function removeBatchItem(id) { batchState.items = batchState.items.filter(x => x.id !== id); refreshBatchPreviews(); }
+        function clearBatchItems() { batchState.items = []; refreshBatchPreviews(); showToast('Batch cleared', 'info'); }
+
+        function triggerDownloadBlob(blob, name) {
+            const url = URL.createObjectURL(blob), a = document.createElement('a');
+            a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }
+
+        function downloadSingleBatchItem(id) {
+            const item = batchState.items.find(x => x.id === id); if (!item) return;
+            const ext = batchState.format === 'image/png' ? 'png' : batchState.format === 'image/webp' ? 'webp' : 'jpg';
+            renderBatchCanvasForImage(item.img, batchState.targetW, batchState.targetH).toBlob(b => {
+                if (b) triggerDownloadBlob(b, `${item.name}_${batchState.targetW}x${batchState.targetH}.${ext}`);
+            }, batchState.format, batchState.quality);
+        }
+
+        async function downloadBatchSequential() {
+            if (!batchState.items.length) return;
+            const ext = batchState.format === 'image/png' ? 'png' : batchState.format === 'image/webp' ? 'webp' : 'jpg';
+            showToast(`Downloading ${batchState.items.length} photos...`, 'info');
+            for (let i = 0; i < batchState.items.length; i++) {
+                const item = batchState.items[i];
+                const blob = await new Promise(res => renderBatchCanvasForImage(item.img, batchState.targetW, batchState.targetH).toBlob(res, batchState.format, batchState.quality));
+                if (blob) { triggerDownloadBlob(blob, `${i + 1}_${item.name}_${batchState.targetW}x${batchState.targetH}.${ext}`); await new Promise(r => setTimeout(r, 250)); }
+            }
+            showToast('All photos downloaded!', 'success');
+        }
+
+        // Pure-JS 100% Offline ZIP Generator
+        async function downloadBatchAsZip() {
+            if (!batchState.items.length) { showToast('Add photos first!', 'warning'); return; }
+            const ext = batchState.format === 'image/png' ? 'png' : batchState.format === 'image/webp' ? 'webp' : 'jpg';
+            showToast(`Building ZIP for ${batchState.items.length} photos...`, 'info');
+            const files = [];
+            for (let i = 0; i < batchState.items.length; i++) {
+                const item = batchState.items[i];
+                const blob = await new Promise(res => renderBatchCanvasForImage(item.img, batchState.targetW, batchState.targetH).toBlob(res, batchState.format, batchState.quality));
+                if (blob) files.push({ name: `${String(i + 1).padStart(2, '0')}_${item.name}_${batchState.targetW}x${batchState.targetH}.${ext}`, data: new Uint8Array(await blob.arrayBuffer()) });
+            }
+            const zipBlob = buildUncompressedZip(files);
+            triggerDownloadBlob(zipBlob, `LuminaFit_Batch_${batchState.targetW}x${batchState.targetH}_${files.length}photos.zip`);
+            showToast('ZIP downloaded!', 'success');
+        }
+
+        const CRC_TABLE = (() => {
+            const t = new Uint32Array(256);
+            for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[i] = c; }
+            return t;
+        })();
+        function crc32(u8) { let crc = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) crc = CRC_TABLE[(crc ^ u8[i]) & 0xFF] ^ (crc >>> 8); return (crc ^ 0xFFFFFFFF) >>> 0; }
+        function buildUncompressedZip(files) {
+            const enc = new TextEncoder(), locals = [], centrals = []; let offset = 0;
+            files.forEach(f => {
+                const nb = enc.encode(f.name), d = f.data, cs = crc32(d);
+                const lh = new ArrayBuffer(30 + nb.length), lv = new DataView(lh);
+                lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+                lv.setUint32(14, cs, true); lv.setUint32(18, d.length, true); lv.setUint32(22, d.length, true); lv.setUint16(26, nb.length, true);
+                new Uint8Array(lh, 30).set(nb); locals.push(new Uint8Array(lh), d);
+                const ch = new ArrayBuffer(46 + nb.length), cv = new DataView(ch);
+                cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true);
+                cv.setUint32(16, cs, true); cv.setUint32(20, d.length, true); cv.setUint32(24, d.length, true); cv.setUint16(28, nb.length, true);
+                cv.setUint32(42, offset, true); new Uint8Array(ch, 46).set(nb); centrals.push(new Uint8Array(ch));
+                offset += lh.byteLength + d.length;
+            });
+            let cSize = 0; centrals.forEach(p => cSize += p.length);
+            const eocd = new ArrayBuffer(22), ev = new DataView(eocd);
+            ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+            ev.setUint32(12, cSize, true); ev.setUint32(16, offset, true);
+            return new Blob([...locals, ...centrals, new Uint8Array(eocd)], { type: 'application/zip' });
+        }
+    </script>
 </body>
 </html>
